@@ -19,7 +19,8 @@
   const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
   const PRICE = '$ [precio]';
-  const IG_URL = 'https://www.instagram.com/lascastillooficial/';
+  const IG_URL = D.store.instagramUrl;
+  const money = (n) => `$${n.toLocaleString('es-AR')}`;
   const productById = new Map(D.products.map((p) => [p.id, p]));
   const colorById = new Map(D.colors.map((c) => [c.id, c]));
   const catLabel = (id) => (D.categories.find((c) => c.id === id) || {}).label || '';
@@ -36,6 +37,7 @@
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    cash: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5h.01M17.5 14.5h.01"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
     cup: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c-.6.8-.6 1.7 0 2.5M12 3.5c-.6.8-.6 1.7 0 2.5"/>'
   };
@@ -333,15 +335,23 @@
       </article>`;
   }
 
+  const menuPrice = (it) => (it.prices
+    ? it.prices.map((p) => `<span>${p.label ? `<small>${esc(p.label)}</small> ` : ''}${money(p.value)}</span>`).join('')
+    : `<span>${money(it.price)}</span>`);
+
   const menuItem = (it) => `
     <div class="menu-item">
       <div class="menu-item__info">
-        <h3>${esc(it.name)}${it.tag ? ` <span class="tag">${esc(it.tag)}</span>` : ''}</h3>
-        <p>${esc(it.desc)}</p>
+        <h4>${esc(it.name)}${it.tag ? ` <span class="tag${it.tag === 'Nuevo' ? ' tag--new' : ''}">${esc(it.tag)}</span>` : ''}</h4>
+        ${it.desc ? `<p>${esc(it.desc)}</p>` : ''}
       </div>
       <span class="menu-item__dots" aria-hidden="true"></span>
-      <span class="menu-item__price">${PRICE}</span>
+      <span class="menu-item__price">${menuPrice(it)}</span>
     </div>`;
+
+  const menuGroup = (g) => `
+    ${g.title ? `<div class="menu-group"><h3>${esc(g.title)}</h3>${g.note ? `<p>${esc(g.note)}</p>` : ''}</div>` : ''}
+    ${g.items.map(menuItem).join('')}`;
 
   const pageHead = (crumb, title, lead) => `
     <section class="container page-head">
@@ -608,12 +618,14 @@
     return `
       <section class="container section split cafe-hero">
         <div class="stack">
-          <p class="eyebrow">El café</p>
+          <p class="eyebrow">Las Castillo Coffee Club</p>
           <h1 class="h1">Café, pastelería <em>y un rato para vos</em></h1>
-          <p class="lead">Café de especialidad, cosas ricas y opciones saladas. En las mesas de mármol o al aire libre, bajo la pérgola de la vereda.</p>
+          <p class="lead">Café, cosas dulces, tostados y almuerzos. En las mesas de mármol o al aire libre, bajo la pérgola de la vereda.</p>
           <div class="info-list">
             <div>${icon('clock')}<span>${esc(s.cafeHours)}</span></div>
             <div>${icon('sun')}<span>Mesas adentro y en la vereda</span></div>
+            <div>${icon('cash')}<span>${esc(D.menuNote)}</span></div>
+            <div>${icon('ig')}<a href="${s.cafeInstagramUrl}" target="_blank" rel="noopener">${esc(s.cafeInstagram)}</a></div>
           </div>
           <div class="row">
             <a class="btn" href="#/cafe#carta">Ver la carta</a>
@@ -629,7 +641,7 @@
 
       <section class="container section" id="carta">
         <div class="section-head">
-          <div><h2 class="h2">La carta</h2><p class="sub">Precios a confirmar en el local.</p></div>
+          <div><h2 class="h2">La carta</h2><p class="sub">${esc(D.menuNote)}.</p></div>
         </div>
         <div class="pills menu-tabs" role="group" aria-label="Secciones de la carta">
           ${D.menu.map((m) => `<button class="pill" type="button" data-menu-tab="${m.id}" aria-pressed="false">${m.label}</button>`).join('')}
@@ -653,7 +665,7 @@
   function updateMenu() {
     $$('[data-menu-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.menuTab === state.menuTab)));
     const section = D.menu.find((m) => m.id === state.menuTab);
-    $('#menu-list').innerHTML = section.items.map(menuItem).join('');
+    $('#menu-list').innerHTML = section.groups.map(menuGroup).join('');
   }
 
   function viewLocal() {

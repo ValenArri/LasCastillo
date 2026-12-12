@@ -39,4 +39,4 @@ assets/img/       Fotos del local
 
 ## Para completar
 
-Todo lo que aparece entre `[corchetes]` es un dato que falta: precios, dirección, horarios, número de WhatsApp y fechas de las novedades. Está todo en `js/data.js`. Los recuadros de color con un dibujo marcan dónde van las fotos de las prendas y de los looks.
+Todo lo que aparece entre `[corchetes]` es un dato que falta: precios de la ropa, dirección, horarios, número de WhatsApp y fechas de las novedades. La carta del café ya tiene los productos y precios reales del Coffee Club. Está todo en `js/data.js`. Los recuadros de color con un dibujo marcan dónde van las fotos de las prendas y de los looks.

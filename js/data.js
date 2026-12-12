@@ -10,7 +10,10 @@ window.LC = {
     address: '[Dirección], Don Torcuato',
     hours: '[Días y horarios de atención]',
     cafeHours: '[Días y horarios del café]',
-    instagram: '@lascastillooficial',
+    instagram: '@lascastillo.oficial',
+    instagramUrl: 'https://www.instagram.com/lascastillo.oficial/',
+    cafeInstagram: '@lascastillocoffeeclub',
+    cafeInstagramUrl: 'https://www.instagram.com/lascastillocoffeeclub/',
     whatsapp: '[WhatsApp]'
   },
 
@@ -162,7 +165,7 @@ window.LC = {
       alt: 'Mesa de mármol con cafés, tarta de limón y tostada con palta',
       title: 'Looks y café',
       excerpt: 'Pasá a probarte y quedate a merendar en nuestras mesas de mármol.',
-      body: ['En Las Castillo la ropa y el café van juntos: pasá a probarte y quedate a merendar en nuestras mesas de mármol.', 'Café de especialidad, pastelería y opciones saladas para acompañar.'],
+      body: ['En Las Castillo la ropa y el café van juntos: pasá a probarte y quedate a merendar en nuestras mesas de mármol.', 'Café, pastelería, tostados y almuerzos en Las Castillo Coffee Club.'],
       cta: { label: 'Reservá tu mesa', href: '#/cafe#reservar' }
     },
     {
@@ -180,51 +183,199 @@ window.LC = {
       cta: { label: 'Ver accesorios', href: '#/catalogo?cat=accesorios' }
     },
     {
-      id: 'pasteleria', tag: 'Café', date: '[fecha]', tint: '#F2E5C9', icon: 'taza',
-      title: 'Nueva pastelería en la carta',
-      excerpt: 'Tartas, budines y opciones saladas para acompañar el café.',
-      body: ['Renovamos la pastelería del café con tartas, budines y opciones saladas.', 'Consultá en el local cuáles hay cada día.'],
-      cta: { label: 'Ver la carta', href: '#/cafe' }
+      id: 'nuevo-coffee-club', tag: 'Café', date: '[fecha]', tint: '#F2E5C9', icon: 'taza',
+      title: 'Lo nuevo del Coffee Club',
+      excerpt: 'Nuevos sabores, nuevos favoritos: almuerzos, croissants, roll de canela, chipá y el café pink Barbie.',
+      body: ['Sumamos almuerzos a la carta: solomillo a la criolla, chow mien de carne, pastel de papas, pollo al verdeo y wrap de bondiola, con puré o papas rústicas.', 'Y en el bakery: croissant clásico y de jamón y queso, roll de canela, chipá y el café pink Barbie.'],
+      cta: { label: 'Ver la carta', href: '#/cafe#carta' }
     }
   ],
 
   newsTags: ['Todas', 'Ingresos', 'Looks', 'En el local', 'Café'],
 
-  /* Carta del café: precios a completar. */
+  /* Carta de Las Castillo Coffee Club.
+     Cada pestaña tiene grupos; cada producto lleva price (un precio)
+     o prices (varios, con su etiqueta). tag: 'Nuevo' marca lo nuevo. */
+  menuNote: '10% off pagando en efectivo',
   menu: [
     {
-      id: 'cafeteria', label: 'Cafetería', items: [
-        { name: 'Espresso', desc: 'Simple o doble.' },
-        { name: 'Cortado', desc: 'Espresso con un toque de leche.' },
-        { name: 'Café con leche', desc: 'En taza grande.' },
-        { name: 'Flat white', desc: 'Doble espresso y leche texturizada.', tag: 'Favorito' },
-        { name: 'Latte', desc: 'Suave y cremoso, con latte art.' },
-        { name: 'Submarino', desc: 'Leche caliente con barra de chocolate.' }
+      id: 'cafeteria', label: 'Cafetería', groups: [
+        {
+          title: 'Coffee time!', note: 'Adicional leche de almendras $500.', items: [
+            { name: 'Café chico', price: 3000 },
+            { name: 'Café jarrito', desc: 'Cortado, lágrima o espresso.', price: 3500 },
+            { name: 'Café doble', price: 4000 },
+            { name: 'Café con leche', price: 4000 },
+            { name: 'Lágrima doble', price: 4000 },
+            { name: 'Café XL con leche', price: 5000 },
+            { name: 'Cappuccino', price: 5000 },
+            { name: 'Submarino', price: 4500 },
+            { name: 'Chocolatada', price: 4000 },
+            { name: 'Té o mate cocido', price: 3000 },
+            { name: 'Té especial', price: 3500 },
+            { name: 'Café pink Barbie', price: 8000, tag: 'Nuevo' }
+          ]
+        }
       ]
     },
     {
-      id: 'pasteleria', label: 'Pastelería', items: [
-        { name: 'Tarta de limón', desc: 'Con merengue italiano.', tag: 'Favorito' },
-        { name: 'Medialunas', desc: 'De manteca, por unidad.' },
-        { name: 'Budín de limón', desc: 'Porción, con glaseado.' },
-        { name: 'Alfajor de maicena', desc: 'Con dulce de leche y coco.' },
-        { name: 'Cookie', desc: 'Con chips de chocolate.' }
+      id: 'frios', label: 'Fríos y bebidas', groups: [
+        {
+          title: 'Iced & shakes', items: [
+            { name: 'Iced coffee', desc: 'Hielo, café y leche.', price: 5000 },
+            { name: 'Iced mocaccino', desc: 'Hielo, café, leche y chocolatada.', price: 5000 },
+            { name: 'Frappuccino', desc: 'Hielo, café, leche y crema.', price: 7000 }
+          ]
+        },
+        {
+          title: 'Frescos & naturales', items: [
+            { name: 'Exprimido de naranja', price: 5000 },
+            { name: 'Licuado de fruta', desc: 'Con agua o leche, a elección.', price: 6000 },
+            { name: 'Limonada de menta y jengibre', prices: [{ label: 'Vaso', value: 4000 }, { label: 'Jarra', value: 8000 }] },
+            { name: 'Jamaica ginger', prices: [{ label: 'Vaso', value: 4000 }, { label: 'Jarra', value: 8000 }] },
+            { name: 'Bowl de frutas', desc: 'Yogurt casero, chía pudding, granola y frutas de estación.', price: 8000 }
+          ]
+        },
+        {
+          title: 'Bebidas', items: [
+            { name: 'Agua con o sin gas', price: 3000 },
+            { name: 'Lata de gaseosa común o light', desc: 'Pepsi, 7Up, Paso de los Toros o Mirinda.', price: 4000 },
+            { name: 'Botella de gaseosa común o light', desc: 'Pepsi, 7Up, Paso de los Toros o Mirinda.', price: 4500 },
+            { name: 'Gatorade', price: 4500 },
+            { name: 'Energizantes', price: 6000 },
+            { name: 'Agua saborizada H2O', desc: 'Pomelo, manzana, naranja o limoneto.', price: 3500 }
+          ]
+        }
       ]
     },
     {
-      id: 'salado', label: 'Salado', items: [
-        { name: 'Tostada con palta y huevo', desc: 'Pan de masa madre, palta, huevo y tomates.', tag: 'Favorito' },
-        { name: 'Tostado de jamón y queso', desc: 'En pan de miga.' },
-        { name: 'Croissant relleno', desc: 'Jamón crudo, queso y rúcula.' },
-        { name: 'Yogur con granola', desc: 'Con frutas de estación y miel.' }
+      id: 'dulces', label: 'Dulces', groups: [
+        {
+          title: 'Sweet collection', items: [
+            { name: 'Cookie Teddy', price: 3500 },
+            { name: 'Cookies', desc: 'Red velvet, clásica chips, triple choco o toffee. Adicional Nutella $1.000.', prices: [{ label: '', value: 3500 }, { label: 'Mini', value: 1500 }] }
+          ]
+        },
+        {
+          title: 'Alfajores', items: [
+            { name: 'Alfajor sablée', price: 1500 },
+            { name: 'Alfajor de maicena', price: 2000 },
+            { name: 'Alfacookie', price: 3000 }
+          ]
+        },
+        {
+          title: 'Cuadrados dulces', items: [
+            { name: 'Brownie', price: 6000 },
+            { name: 'Frutos rojos', price: 6000 }
+          ]
+        },
+        {
+          title: 'Cuchareables Snoopy', items: [
+            { name: 'Nutella', price: 7000 },
+            { name: 'Crema', price: 5000 }
+          ]
+        },
+        {
+          title: 'Pâtisserie', items: [
+            { name: 'Panchito tiramisú', desc: 'Vainillas en café y mascarpone.', price: 8000 },
+            { name: 'Marquise', desc: 'Torta húmeda de chocolate, dulce de leche y crema.', price: 8000 },
+            { name: 'Vasca', desc: 'Torta cremosa a base de queso, con sabor parecido al flan.', price: 8000 },
+            { name: 'Reina madre full mousse', desc: 'Base húmeda de chocolate, mousse de chocolate semiamargo y ralladura de naranja.', price: 8000 },
+            { name: 'Key lime pie', desc: 'Base crocante de galletitas, crema de lima, leche condensada y crema chantilly.', price: 8000 },
+            { name: 'Apple crumble', desc: 'Base de sablée, compota de manzana y crumble.', price: 8000 },
+            { name: 'Chocotorta', desc: 'La clásica: dulce de leche, queso crema y chocolinas.', price: 8000 },
+            { name: 'Lemon pie', desc: 'Base de sablée, crema de limón y merengue italiano.', price: 8000 },
+            { name: 'Cheesecake', desc: 'Base de galletitas, crema de queso y mermelada de frutos rojos.', price: 8000 },
+            { name: 'Tarta de frutilla', desc: 'Sablée, crema chantilly y frutillas.', price: 8000 }
+          ]
+        }
       ]
     },
     {
-      id: 'frios', label: 'Bebidas frías', items: [
-        { name: 'Iced latte', desc: 'Espresso, leche y hielo.' },
-        { name: 'Limonada', desc: 'Con menta y jengibre.' },
-        { name: 'Jugo de naranja', desc: 'Exprimido en el momento.' },
-        { name: 'Agua', desc: 'Con o sin gas.' }
+      id: 'bakery', label: 'Bakery y tostados', groups: [
+        {
+          title: 'Bakery', items: [
+            { name: 'Medialunas clásicas', price: 2000 },
+            { name: 'Medialuna con jamón y queso', price: 3500 },
+            { name: 'Croissant clásico', price: 5000, tag: 'Nuevo' },
+            { name: 'Croissant de jamón y queso', price: 9000, tag: 'Nuevo' },
+            { name: 'Roll de canela', price: 4000, tag: 'Nuevo' },
+            { name: 'Chipá', price: 1500, tag: 'Nuevo' }
+          ]
+        },
+        {
+          title: '¿Tostados ok?', items: [
+            { name: 'Tostados de miga', prices: [{ label: 'x2', value: 5000 }, { label: 'x4', value: 7000 }] },
+            { name: 'Tostado pan árabe jamón y queso', price: 7000 },
+            { name: 'Tostado pan árabe jamón crudo y queso', price: 8500 },
+            { name: 'Croque madame', desc: 'Tostado gratinado con huevo.', price: 8000 },
+            { name: 'Avocado toast', desc: 'Tostada con queso crema, palta, cherrys y huevo.', price: 7000 },
+            { name: 'Huevos revueltos', desc: 'Tostada, palta, huevos revueltos, cherrys, jamón cocido y queso crema.', price: 10000 },
+            { name: 'Tostadas (x3) + dips', desc: 'Pan clásico, de molde o salvado, a elección. Con dips de queso y mermelada.', price: 5500 }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'almuerzos', label: 'Almuerzos', groups: [
+        {
+          title: '¿Y si almorzamos?', note: 'Todos los sándwiches, tartas y wraps vienen con guarnición de mix de verdes o papas.', items: [
+            { name: 'Ensalada Caesar', desc: 'Pollo, croutons, hebras de queso, aderezo Caesar y mix de hojas verdes. Adicional pollo $3.000.', price: 8000 },
+            { name: 'Totalgreen by Agos', desc: 'Arroz, cabutia asada, rúcula, palta, cherrys, huevo duro, queso y vinagreta balsámica. Adicional pollo $3.000.', price: 10000 },
+            { name: 'Sandwich de pollo', desc: 'Pan de molde, pollo, lechuga y guacamole.', price: 10000 },
+            { name: 'Sandwich caprese', desc: 'Pan de molde, tomates deshidratados, rúcula, queso y albahaca.', price: 10000 },
+            { name: 'Tarta de jamón y queso', price: 8000 },
+            { name: 'Tarta de pollo', price: 8000 },
+            { name: 'Wrap de pollo', price: 10000 },
+            { name: 'Pizza muzza', price: 13000 },
+            { name: 'Pizza especial', price: 14000 },
+            { name: 'Porción de papas', price: 6000 }
+          ]
+        },
+        {
+          title: '¡Armá tu sandwich focaccia!', items: [
+            { name: 'Focaccia A', desc: 'Jamón, queso, lechuga y tomate.', price: 12000 },
+            { name: 'Focaccia B', desc: 'Crudo, queso y tomate.', price: 13000 },
+            { name: 'Focaccia C · caprese', desc: 'Queso, rúcula, albahaca y tomates deshidratados.', price: 12000 }
+          ]
+        },
+        {
+          title: 'Lo nuevo del Coffee Club', note: 'Nuevos sabores, nuevos favoritos.', items: [
+            { name: 'Solomillo a la criolla', price: 15000, tag: 'Nuevo' },
+            { name: 'Chow mien de carne', price: 15000, tag: 'Nuevo' },
+            { name: 'Pastel de papas', price: 15000, tag: 'Nuevo' },
+            { name: 'Pollo al verdeo', price: 15000, tag: 'Nuevo' },
+            { name: 'Wrap de bondiola', price: 14000, tag: 'Nuevo' }
+          ]
+        },
+        {
+          title: 'Acompañamientos', items: [
+            { name: 'Porción de puré', desc: 'Batata, zapallo o papa.', price: 5000 },
+            { name: 'Papas rústicas', price: 5000 }
+          ]
+        }
+      ]
+    },
+    {
+      id: 'sin-tacc', label: 'Sin TACC', groups: [
+        {
+          title: 'Dulces sin TACC', items: [
+            { name: 'Alfacookie', price: 9000 },
+            { name: 'Brownie con nuez', prices: [{ label: 'Cuadrado', value: 12500 }, { label: 'Mini', value: 8000 }] },
+            { name: 'Carrot', prices: [{ label: 'Cuadrado', value: 12500 }, { label: 'Mini', value: 8000 }] },
+            { name: 'Lemonie', prices: [{ label: 'Cuadrado', value: 12000 }, { label: 'Mini', value: 6000 }] },
+            { name: 'Chocotorta', price: 14000 }
+          ]
+        },
+        {
+          title: 'Salados sin TACC', items: [
+            { name: 'Tarta de calabaza y queso', desc: 'Individual.', price: 13800 },
+            { name: 'Tarta de zapallitos', desc: 'Individual.', price: 13800 },
+            { name: 'Tarta de jamón y queso', desc: 'Individual.', price: 13800 },
+            { name: 'Tostado árabe de jamón y queso', price: 13800 },
+            { name: 'Roll veggie', price: 15000 }
+          ]
+        }
       ]
     }
   ]
