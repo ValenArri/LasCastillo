@@ -14,7 +14,7 @@ npx serve .
 
 | Ruta | Qué tiene |
 | --- | --- |
-| `#/` | Portada: nuevos ingresos, look de la semana, café, novedades y datos del local |
+| `#/` | Portada: presentación y nuevos ingresos. El resto se abre desde el menú |
 | `#/novedades` | Novedades con filtro por tema y detalle en ventana |
 | `#/look` | Look semanal con puntos sobre la foto, lista de prendas y looks anteriores |
 | `#/catalogo` | Catálogo con filtros por categoría y color, orden y ficha de cada prenda |

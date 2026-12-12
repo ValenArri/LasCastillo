@@ -352,7 +352,7 @@
       </div>
     </section>`;
 
-  function lookBlock(idx, { h = 'h2', home = false } = {}) {
+  function lookBlock(idx, { h = 'h2' } = {}) {
     const L = D.looks[idx];
     const items = L.items.map((i) => productById.get(i.id));
     return `
@@ -362,7 +362,7 @@
           ${L.items.map((it, n) => `<button class="hotspot" type="button" style="left:${it.x}%;top:${it.y}%" data-product="${it.id}" data-spot="${it.id}" aria-label="${n + 1}. ${esc(productById.get(it.id).name)}"><span>${n + 1}</span></button>`).join('')}
         </div>
         <div class="stack" style="gap:22px">
-          <p class="eyebrow">Look de la semana${home ? '' : ` · ${esc(L.week)}`}</p>
+          <p class="eyebrow">Look de la semana · ${esc(L.week)}</p>
           <${h} class="h2">${esc(L.title)} <em>${esc(L.titleEm)}</em></${h}>
           <p class="lead" style="font-size:17px">${esc(L.text)}</p>
           <div class="look-list">
@@ -379,7 +379,6 @@
             <button class="btn" type="button" data-consult-look="${idx}">${icon('wa', 18)}Consultar el look completo</button>
             <button class="btn btn--ghost" type="button" data-save-look="${idx}">${icon('heart', 18)}Guardar el look</button>
           </div>
-          ${home ? `<a class="link-arrow" style="align-self:flex-start" href="#/look">Ver looks anteriores${icon('arrow', 16)}</a>` : ''}
         </div>
       </div>`;
   }
@@ -410,7 +409,6 @@
 
   function viewHome() {
     const nuevos = D.products.filter((p) => p.isNew).slice(0, 4);
-    const favoritos = D.menu.flatMap((m) => m.items).filter((i) => i.tag === 'Favorito').slice(0, 3);
     return `
       <section class="hero">
         ${HERO_LINES}
@@ -440,39 +438,7 @@
           <a class="link-arrow" href="#/catalogo">Ver todo el catálogo${icon('arrow', 16)}</a>
         </div>
         <div class="grid-products">${nuevos.map(productCard).join('')}</div>
-      </section>
-
-      <section class="section--alt"><div class="container section">${lookBlock(0, { home: true })}</div></section>
-
-      <section class="container section">
-        <div class="split">
-          <div class="cafe-hero" style="justify-self:center;width:100%;max-width:480px">
-            <img src="assets/img/vereda.jpg" alt="Vereda de Las Castillo con pérgola de madera y luces" loading="lazy">
-          </div>
-          <div class="stack">
-            <p class="eyebrow">El café</p>
-            <h2 class="h2">Probate un look, <em>quedate a merendar</em></h2>
-            <p class="lead">Café de especialidad, pastelería y opciones saladas, en las mesas de mármol o al aire libre en la vereda.</p>
-            <div style="border-top:1px solid var(--line-2)">${favoritos.map(menuItem).join('')}</div>
-            <div class="row">
-              <a class="btn" href="#/cafe">Ver la carta</a>
-              <a class="btn btn--ghost" href="#/cafe#reservar">Reservá tu mesa</a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="section--alt">
-        <div class="container section">
-          <div class="section-head">
-            <div><h2 class="h2">Novedades</h2><p class="sub">Lo que pasa en Las Castillo.</p></div>
-            <a class="link-arrow" href="#/novedades">Ver todas${icon('arrow', 16)}</a>
-          </div>
-          <div class="grid-news">${D.news.slice(0, 3).map(newsCard).join('')}</div>
-        </div>
-      </section>
-
-      <section class="container section">${localBlock('h2')}</section>`;
+      </section>`;
   }
 
   function viewCatalog() {
