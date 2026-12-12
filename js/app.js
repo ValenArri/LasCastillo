@@ -1,0 +1,953 @@
+/* ==========================================================================
+   Las Castillo · prototipo interactivo
+   SPA sin dependencias: rutas por hash (#/catalogo, #/cafe, …), favoritos
+   guardados en localStorage, búsqueda, filtros, modales y reserva de mesa.
+   ========================================================================== */
+
+(() => {
+  'use strict';
+
+  const D = window.LC;
+  const app = document.getElementById('app');
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => (
+    { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+  ));
+  const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const pad = (n) => String(n).padStart(2, '0');
+  const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+  const PRICE = '$ [precio]';
+  const IG_URL = 'https://www.instagram.com/lascastillooficial/';
+  const productById = new Map(D.products.map((p) => [p.id, p]));
+  const colorById = new Map(D.colors.map((c) => [c.id, c]));
+  const catLabel = (id) => (D.categories.find((c) => c.id === id) || {}).label || '';
+  const sizesText = (p) => p.sizesLabel || p.sizes.join(' · ');
+
+  /* ---------- Íconos ---------- */
+
+  const I = {
+    heart: '<path d="M19.5 12.57 12 20l-7.5-7.43A5 5 0 1 1 12 6.01a5 5 0 1 1 7.5 6.56z"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    wa: '<path d="m3 21 1.65-3.8a9 9 0 1 1 3.4 2.9z"/>',
+    ig: '<rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><path d="M16.6 7.4h.01"/>',
+    pin: '<path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21z"/><circle cx="12" cy="10.5" r="2.2"/>',
+    clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+    close: '<path d="M6 6l12 12M18 6 6 18"/>',
+    check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    cup: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c-.6.8-.6 1.7 0 2.5M12 3.5c-.6.8-.6 1.7 0 2.5"/>'
+  };
+
+  /* Dibujos simples para los lugares donde va una foto. */
+  const G = {
+    remera: '<path d="M8.5 3.5 4 5.8 2.5 10l2.8 1.2v9.3h13.4v-9.3L21.5 10 20 5.8l-4.5-2.3c-.6 1.4-2 2.3-3.5 2.3s-2.9-.9-3.5-2.3z"/>',
+    camisa: '<path d="M8.5 3.5 4 5.8 2.5 10l2.8 1.2v9.3h13.4v-9.3L21.5 10 20 5.8l-4.5-2.3L12 7z"/><path d="M12 7v13.5M10 3.5 12 7l2-3.5"/>',
+    pantalon: '<path d="M6.5 3h11l1.2 18h-4.6L12 9.5 9.9 21H5.3z"/><path d="M6.4 6h11.2"/>',
+    vestido: '<path d="M9.5 2.5v3.2L7.8 9.5 5 21h14L16.2 9.5l-1.7-3.8V2.5"/><path d="M7.8 9.5h8.4"/>',
+    collar: '<path d="M5.5 3.5c0 6.5 2.9 10.5 6.5 10.5s6.5-4 6.5-10.5"/><circle cx="12" cy="17.2" r="2.6"/><circle cx="8" cy="12.3" r="1"/><circle cx="16" cy="12.3" r="1"/>',
+    pulsera: '<ellipse cx="12" cy="12" rx="8" ry="5"/><ellipse cx="12" cy="12" rx="5.5" ry="2.8"/>',
+    cartera: '<path d="M4.5 9h15l-1.2 11.5H5.7z"/><path d="M8.5 9V7a3.5 3.5 0 0 1 7 0v2M11 12.5h2"/>',
+    percha: '<path d="M12 6.5a1.8 1.8 0 1 1 1.8-1.8c0 1-.8 1.4-1.8 2.2v1.3l9 6.3a1.2 1.2 0 0 1-.7 2.2H3.7a1.2 1.2 0 0 1-.7-2.2l9-6.3"/>',
+    taza: I.cup,
+    pin: I.pin
+  };
+
+  const icon = (name, size = 20) =>
+    `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[name]}</svg>`;
+
+  const ph = (tint, drawing, label = '', cls = '') =>
+    `<div class="ph ${cls}" style="background:${tint}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G[drawing] || G.percha}</svg>${label ? `<span>${esc(label)}</span>` : ''}</div>`;
+
+  const LINES = (reverse = false) =>
+    `<div class="container" aria-hidden="true"><div class="lines${reverse ? ' lines--reverse' : ''}"><span></span><span></span><span></span><span></span></div></div>`;
+
+  const HERO_LINES = '<svg class="hero__lines" aria-hidden="true" viewBox="0 0 1440 700" preserveAspectRatio="none" fill="none" stroke="#E2DDD6" stroke-linecap="round"><path d="M-20 130C200 170 320 70 520 150s300 120 480 40 300-60 460 40" stroke-width="1.6"/><path d="M-20 540c200-50 380 80 660 20s400-120 820-40" stroke-width="1.1"/><path d="M300-10c40 130-40 230 80 350" stroke-width="0.9"/><path d="M1180 710c-60-100 60-180 20-280" stroke-width="1.1"/></svg>';
+
+  /* ---------- Estado ---------- */
+
+  const storage = {
+    get(key, fallback) {
+      try { const v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; } catch { return fallback; }
+    },
+    set(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* sin almacenamiento: seguimos en memoria */ }
+    }
+  };
+
+  const state = {
+    favs: new Set(storage.get('lc-favs', []).filter((id) => productById.has(id))),
+    catalog: { cat: 'todo', color: null, sort: 'nuevos' },
+    look: 0,
+    newsTag: 'Todas',
+    menuTab: D.menu[0].id,
+    people: 2,
+    modalSize: null
+  };
+
+  /* ---------- Toast ---------- */
+
+  let toastTimer;
+  function toast(msg) {
+    const t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('is-visible'), 3800);
+  }
+  const waToast = (msg) => toast(`Prototipo: se abriría WhatsApp con «${msg}»`);
+
+  /* ---------- Favoritos ---------- */
+
+  function toggleFav(id, force) {
+    const has = state.favs.has(id);
+    const next = force ?? !has;
+    if (next === has) return false;
+    if (next) state.favs.add(id); else state.favs.delete(id);
+    storage.set('lc-favs', [...state.favs]);
+    syncFavs(id);
+    return true;
+  }
+
+  function restart(el, cls) {
+    el.classList.remove(cls);
+    void el.offsetWidth; // reinicia la animación
+    el.classList.add(cls);
+  }
+
+  function syncFavs(changedId) {
+    const n = state.favs.size;
+    const badge = $('#favs-count');
+    badge.textContent = n;
+    badge.hidden = n === 0;
+    if (changedId) restart(badge, 'is-bump');
+    $('#favs-btn').setAttribute('aria-label', n ? `Favoritos, ${n} ${n === 1 ? 'prenda' : 'prendas'}` : 'Favoritos');
+
+    $$('[data-fav]').forEach((btn) => {
+      const p = productById.get(btn.dataset.fav);
+      const on = state.favs.has(p.id);
+      btn.setAttribute('aria-pressed', String(on));
+      if (!btn.hasAttribute('data-fav-text')) {
+        btn.setAttribute('aria-label', `${on ? 'Quitar de favoritos' : 'Guardar en favoritos'}: ${p.name}`);
+      }
+      if (on && btn.dataset.fav === changedId) restart(btn, 'is-pop');
+    });
+
+    if (!$('#drawer').hidden) renderDrawer();
+  }
+
+  const favBtn = (p, extra = '') => {
+    const on = state.favs.has(p.id);
+    return `<button class="fav-btn ${extra}" type="button" data-fav="${p.id}" aria-pressed="${on}" aria-label="${on ? 'Quitar de favoritos' : 'Guardar en favoritos'}: ${esc(p.name)}">${icon('heart', 19)}</button>`;
+  };
+
+  function renderDrawer() {
+    const body = $('#drawer-body');
+    const foot = $('#drawer-foot');
+    const items = [...state.favs].map((id) => productById.get(id)).filter(Boolean);
+
+    body.innerHTML = items.length
+      ? items.map((p) => `
+        <div class="fav-row">
+          ${ph(p.tint, p.icon)}
+          <div class="fav-row__info">
+            <p><button type="button" data-product="${p.id}">${esc(p.name)}</button></p>
+            <p class="muted" style="font-size:14px">${PRICE} · ${esc(sizesText(p))}</p>
+          </div>
+          <button class="icon-btn" type="button" data-unfav="${p.id}" aria-label="Quitar ${esc(p.name)} de favoritos">${icon('close', 18)}</button>
+        </div>`).join('')
+      : `<div class="empty" style="padding:48px 0">
+          <span class="muted">${icon('heart', 36)}</span>
+          <p class="h3">Todavía no guardaste nada</p>
+          <p class="muted" style="margin:0">Tocá el corazón de una prenda para guardarla acá.</p>
+          <a class="btn btn--sm" href="#/catalogo">Ir al catálogo</a>
+        </div>`;
+
+    foot.hidden = !items.length;
+    foot.innerHTML = items.length
+      ? `<button class="btn btn--block" type="button" data-consult-favs>${icon('wa', 18)}Consultar ${items.length === 1 ? 'esta prenda' : `estas ${items.length} prendas`}</button>
+         <button class="text-btn" type="button" data-clear-favs style="align-self:center">Vaciar favoritos</button>`
+      : '';
+
+    if (document.activeElement === document.body) $('#drawer [data-action="close-overlay"]').focus();
+  }
+
+  /* ---------- Overlays (modal, favoritos, búsqueda) ---------- */
+
+  const OVERLAYS = ['#modal', '#drawer', '#search'];
+  let lastFocus = null;
+
+  const openOverlayEl = () => OVERLAYS.map((s) => $(s)).find((el) => !el.hidden);
+  const focusables = (root) => $$('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])', root)
+    .filter((el) => el.offsetParent !== null);
+
+  function openOverlay(sel, focusSel) {
+    const prev = openOverlayEl();
+    if (prev) prev.hidden = true; else lastFocus = document.activeElement;
+    closeMenu();
+    const el = $(sel);
+    el.hidden = false;
+    document.body.classList.add('is-locked');
+    const target = (focusSel && $(focusSel, el)) || focusables(el)[0];
+    if (target) target.focus();
+  }
+
+  function closeOverlays(restoreFocus = true) {
+    const el = openOverlayEl();
+    if (!el) return;
+    el.hidden = true;
+    document.body.classList.remove('is-locked');
+    if (restoreFocus && lastFocus && document.contains(lastFocus)) lastFocus.focus();
+    lastFocus = null;
+  }
+
+  function openProduct(id) {
+    const p = productById.get(id);
+    if (!p) return;
+    state.modalSize = p.sizes.length === 1 ? p.sizes[0] : null;
+    const lookIdx = D.looks.findIndex((l) => l.items.some((i) => i.id === id));
+    const look = D.looks[lookIdx];
+    const panel = $('#modal-panel');
+    panel.className = 'modal';
+    panel.innerHTML = `
+      <button class="icon-btn modal__close" type="button" data-action="close-overlay" aria-label="Cerrar">${icon('close')}</button>
+      <div class="modal__grid">
+        ${ph(p.tint, p.icon, `Foto: ${p.name}`)}
+        <div class="modal__body">
+          <p class="breadcrumb" style="margin:0">${catLabel(p.cat)}${p.badge ? ` · <span style="color:var(--accent)">${esc(p.badge)}</span>` : ''}</p>
+          <h2 class="h2" id="modal-title">${esc(p.name)}</h2>
+          <p class="price" style="margin:0;font-size:20px">${PRICE}</p>
+          <p class="muted" style="margin:0;line-height:1.6">${esc(p.desc)}</p>
+          <div>
+            <p class="opt-label">Color</p>
+            <div class="row" style="gap:10px 18px">${p.colors.map((c) => colorById.get(c)).map((c) => `<span class="color-chip"><i style="background:${c.hex}"></i>${c.label}</span>`).join('')}</div>
+          </div>
+          ${p.sizes.length > 1 ? `
+          <div>
+            <p class="opt-label" id="size-label">Talle <span id="size-hint" style="color:var(--accent)"></span></p>
+            <div class="size-opts" role="group" aria-labelledby="size-label">
+              ${p.sizes.map((s) => `<button class="pill" type="button" data-size="${s}" aria-pressed="false">${s}</button>`).join('')}
+            </div>
+          </div>` : `<p class="opt-label" style="margin:0">${esc(p.sizesLabel || 'Talle único')}</p>`}
+          <div class="row">
+            <button class="btn" type="button" data-consult="${p.id}" data-with-size>${icon('wa', 18)}Consultar por WhatsApp</button>
+            <button class="btn btn--ghost fav-text" type="button" data-fav="${p.id}" data-fav-text aria-pressed="${state.favs.has(p.id)}">${icon('heart', 18)}Guardar</button>
+          </div>
+          ${look ? `<a class="link-arrow" style="align-self:flex-start" href="#/look" data-look-link="${lookIdx}">Es parte del look «${esc(`${look.title} ${look.titleEm}`)}»${icon('arrow', 16)}</a>` : ''}
+        </div>
+      </div>`;
+    openOverlay('#modal', '.modal__close');
+  }
+
+  function openNews(id) {
+    const n = D.news.find((x) => x.id === id);
+    if (!n) return;
+    const panel = $('#modal-panel');
+    panel.className = 'modal modal--narrow';
+    panel.innerHTML = `
+      <button class="icon-btn modal__close" type="button" data-action="close-overlay" aria-label="Cerrar">${icon('close')}</button>
+      ${n.image ? `<img class="modal__media" src="${n.image}" alt="${esc(n.alt)}">` : ph(n.tint, n.icon, '', 'modal__media')}
+      <div class="modal__body">
+        <div class="news__meta"><span class="tag">${esc(n.tag)}</span><span>${esc(n.date)}</span></div>
+        <h2 class="h2" id="modal-title">${esc(n.title)}</h2>
+        ${n.body.map((t) => `<p class="muted" style="margin:0;font-size:17px;line-height:1.65">${esc(t)}</p>`).join('')}
+        ${n.cta ? `<a class="btn" style="align-self:flex-start" href="${n.cta.href}">${esc(n.cta.label)}${icon('arrow', 16)}</a>` : ''}
+      </div>`;
+    openOverlay('#modal', '.modal__close');
+  }
+
+  function consult(id, withSize) {
+    const p = productById.get(id);
+    if (!p) return;
+    const needsSize = withSize && p.sizes.length > 1;
+    if (needsSize && !state.modalSize) {
+      $('#size-hint').textContent = '· elegí uno para consultar';
+      const first = $('#modal [data-size]');
+      if (first) first.focus();
+      toast('Elegí un talle para consultar');
+      return;
+    }
+    waToast(`Hola! Quiero consultar por ${p.name}${needsSize ? ` en talle ${state.modalSize}` : ''}`);
+  }
+
+  /* ---------- Búsqueda ---------- */
+
+  function highlight(text, q) {
+    if (!q) return esc(text);
+    const i = norm(text).indexOf(q);
+    if (i < 0) return esc(text);
+    return `${esc(text.slice(0, i))}<mark>${esc(text.slice(i, i + q.length))}</mark>${esc(text.slice(i + q.length))}`;
+  }
+
+  function renderSearch(raw) {
+    const box = $('#search-results');
+    const q = norm(raw.trim());
+    const list = q
+      ? D.products.filter((p) => norm([p.name, catLabel(p.cat), ...p.colors.map((c) => colorById.get(c).label)].join(' ')).includes(q))
+      : D.products.filter((p) => p.isNew);
+
+    if (q && !list.length) {
+      box.innerHTML = `<p class="search__hint">No encontramos «${esc(raw.trim())}». Probá con “vestido”, “rosa” o “accesorios”.</p>`;
+      return;
+    }
+    const title = q ? `${list.length} ${list.length === 1 ? 'resultado' : 'resultados'}` : 'Nuevos ingresos';
+    box.innerHTML = `<p class="search__hint">${title}</p>${list.map((p) => `
+      <button class="result" type="button" data-product="${p.id}">
+        ${ph(p.tint, p.icon)}
+        <span>${highlight(p.name, q)}<small>${catLabel(p.cat)} · ${PRICE}</small></span>
+      </button>`).join('')}`;
+  }
+
+  /* ---------- Bloques compartidos ---------- */
+
+  function productCard(p) {
+    return `
+      <article class="product">
+        <div class="product__media">
+          <button class="product__open" type="button" data-product="${p.id}" tabindex="-1" aria-hidden="true">${ph(p.tint, p.icon, p.name)}</button>
+          ${p.badge ? `<span class="product__badge${p.badgeDark ? ' product__badge--dark' : ''}">${esc(p.badge)}</span>` : ''}
+          ${favBtn(p)}
+        </div>
+        <div class="product__body">
+          <h3 class="product__name"><button type="button" data-product="${p.id}">${esc(p.name)}</button></h3>
+          <p class="product__meta">${esc(sizesText(p))}</p>
+          <div class="product__foot">
+            <span class="price">${PRICE}</span>
+            <button class="consult" type="button" data-consult="${p.id}" aria-label="Consultar por ${esc(p.name)}">${icon('wa', 16)}Consultar</button>
+          </div>
+        </div>
+      </article>`;
+  }
+
+  function newsCard(n) {
+    return `
+      <article class="news">
+        ${n.image ? `<img class="news__media" src="${n.image}" alt="${esc(n.alt)}" loading="lazy">` : ph(n.tint, n.icon, '', 'news__media')}
+        <div class="news__body">
+          <div class="news__meta"><span class="tag">${esc(n.tag)}</span><span>${esc(n.date)}</span></div>
+          <h3 class="h3">${esc(n.title)}</h3>
+          <p>${esc(n.excerpt)}</p>
+          <button class="text-btn" type="button" data-news="${n.id}" aria-label="Leer más: ${esc(n.title)}">Leer más</button>
+        </div>
+      </article>`;
+  }
+
+  const menuItem = (it) => `
+    <div class="menu-item">
+      <div class="menu-item__info">
+        <h3>${esc(it.name)}${it.tag ? ` <span class="tag">${esc(it.tag)}</span>` : ''}</h3>
+        <p>${esc(it.desc)}</p>
+      </div>
+      <span class="menu-item__dots" aria-hidden="true"></span>
+      <span class="menu-item__price">${PRICE}</span>
+    </div>`;
+
+  const pageHead = (crumb, title, lead) => `
+    <section class="container page-head">
+      <div class="stack">
+        <p class="breadcrumb"><a href="#/">Inicio</a> / ${crumb}</p>
+        <h1 class="h1">${title}</h1>
+        <p class="lead">${lead}</p>
+      </div>
+    </section>`;
+
+  function lookBlock(idx, { h = 'h2', home = false } = {}) {
+    const L = D.looks[idx];
+    const items = L.items.map((i) => productById.get(i.id));
+    return `
+      <div class="split">
+        <div class="look-media">
+          ${ph(L.tint, 'percha', 'Foto del look completo', 'ph--arch')}
+          ${L.items.map((it, n) => `<button class="hotspot" type="button" style="left:${it.x}%;top:${it.y}%" data-product="${it.id}" data-spot="${it.id}" aria-label="${n + 1}. ${esc(productById.get(it.id).name)}"><span>${n + 1}</span></button>`).join('')}
+        </div>
+        <div class="stack" style="gap:22px">
+          <p class="eyebrow">Look de la semana${home ? '' : ` · ${esc(L.week)}`}</p>
+          <${h} class="h2">${esc(L.title)} <em>${esc(L.titleEm)}</em></${h}>
+          <p class="lead" style="font-size:17px">${esc(L.text)}</p>
+          <div class="look-list">
+            ${items.map((p, n) => `
+            <div class="look-item" data-spot="${p.id}">
+              <span class="look-item__num" aria-hidden="true">${n + 1}</span>
+              ${ph(p.tint, p.icon)}
+              <div class="look-item__info"><p>${esc(p.name)}</p><p>${PRICE} · ${esc(sizesText(p))}</p></div>
+              ${favBtn(p, 'fav-btn--inline')}
+              <button class="text-btn" type="button" data-product="${p.id}" aria-label="Ver ${esc(p.name)}">Ver</button>
+            </div>`).join('')}
+          </div>
+          <div class="row">
+            <button class="btn" type="button" data-consult-look="${idx}">${icon('wa', 18)}Consultar el look completo</button>
+            <button class="btn btn--ghost" type="button" data-save-look="${idx}">${icon('heart', 18)}Guardar el look</button>
+          </div>
+          ${home ? `<a class="link-arrow" style="align-self:flex-start" href="#/look">Ver looks anteriores${icon('arrow', 16)}</a>` : ''}
+        </div>
+      </div>`;
+  }
+
+  function localBlock(h = 'h2') {
+    const s = D.store;
+    return `
+      <div class="split" style="align-items:stretch;gap:48px">
+        <div class="stack" style="justify-content:center">
+          <p class="eyebrow">El local</p>
+          <${h} class="h2">Vení a probarte <em>y quedate a tomar un café</em></${h}>
+          <div class="info-list">
+            <div>${icon('pin')}<span>${esc(s.address)}</span></div>
+            <div>${icon('clock')}<span>${esc(s.hours)}</span></div>
+            <div>${icon('ig')}<a href="${IG_URL}" target="_blank" rel="noopener">${esc(s.instagram)}</a></div>
+            <div>${icon('wa')}<span>${esc(s.whatsapp)}</span></div>
+          </div>
+          <div class="row">
+            <button class="btn" type="button" data-proto="maps">Cómo llegar</button>
+            <button class="btn btn--ghost" type="button" data-proto="wa">Escribinos</button>
+          </div>
+        </div>
+        ${ph('#E6E0D8', 'pin', 'Mapa o foto de la fachada', 'map-slot')}
+      </div>`;
+  }
+
+  /* ---------- Vistas ---------- */
+
+  function viewHome() {
+    const nuevos = D.products.filter((p) => p.isNew).slice(0, 4);
+    const favoritos = D.menu.flatMap((m) => m.items).filter((i) => i.tag === 'Favorito').slice(0, 3);
+    return `
+      <section class="hero">
+        ${HERO_LINES}
+        <div class="container split">
+          <div class="stack">
+            <p class="eyebrow">Moda · Don Torcuato</p>
+            <h1 class="h1">Looks y café, <em>todo lo que necesitás</em></h1>
+            <p class="lead">Ropa colorida y en tonos cálidos, elegida prenda por prenda. Mirá el catálogo, guardá tus favoritos y consultanos por WhatsApp.</p>
+            <div class="row">
+              <a class="btn" href="#/catalogo">Ver catálogo</a>
+              <a class="btn btn--ghost" href="#/look">Look de la semana</a>
+            </div>
+            <a class="social-link" href="${IG_URL}" target="_blank" rel="noopener">${icon('ig', 18)}${esc(D.store.instagram)}</a>
+          </div>
+          <div class="hero__media">
+            <img src="assets/img/cafe-mesa.jpg" alt="Mesa de mármol con cafés, tarta de limón, tostada con palta y una cartera crema">
+            <a class="seal" href="#/catalogo"><span class="serif">nuevos</span><small>INGRESOS</small><i aria-hidden="true"></i></a>
+          </div>
+        </div>
+      </section>
+
+      ${LINES()}
+
+      <section class="container section">
+        <div class="section-head">
+          <div><h2 class="h2">Nuevos ingresos</h2><p class="sub">Lo último que llegó al local.</p></div>
+          <a class="link-arrow" href="#/catalogo">Ver todo el catálogo${icon('arrow', 16)}</a>
+        </div>
+        <div class="grid-products">${nuevos.map(productCard).join('')}</div>
+      </section>
+
+      <section class="section--alt"><div class="container section">${lookBlock(0, { home: true })}</div></section>
+
+      <section class="container section">
+        <div class="split">
+          <div class="cafe-hero" style="justify-self:center;width:100%;max-width:480px">
+            <img src="assets/img/vereda.jpg" alt="Vereda de Las Castillo con pérgola de madera y luces" loading="lazy">
+          </div>
+          <div class="stack">
+            <p class="eyebrow">El café</p>
+            <h2 class="h2">Probate un look, <em>quedate a merendar</em></h2>
+            <p class="lead">Café de especialidad, pastelería y opciones saladas, en las mesas de mármol o al aire libre en la vereda.</p>
+            <div style="border-top:1px solid var(--line-2)">${favoritos.map(menuItem).join('')}</div>
+            <div class="row">
+              <a class="btn" href="#/cafe">Ver la carta</a>
+              <a class="btn btn--ghost" href="#/cafe#reservar">Reservá tu mesa</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section--alt">
+        <div class="container section">
+          <div class="section-head">
+            <div><h2 class="h2">Novedades</h2><p class="sub">Lo que pasa en Las Castillo.</p></div>
+            <a class="link-arrow" href="#/novedades">Ver todas${icon('arrow', 16)}</a>
+          </div>
+          <div class="grid-news">${D.news.slice(0, 3).map(newsCard).join('')}</div>
+        </div>
+      </section>
+
+      <section class="container section">${localBlock('h2')}</section>`;
+  }
+
+  function viewCatalog() {
+    return `
+      ${pageHead('Catálogo', 'Catálogo', 'Ropa colorida y en tonos cálidos, elegida prenda por prenda. Guardá tus favoritas y consultanos por WhatsApp.')}
+      <section class="container" style="padding-bottom:88px">
+        <div class="toolbar">
+          <div class="pills" role="group" aria-label="Categoría">
+            ${D.categories.map((c) => `<button class="pill" type="button" data-cat="${c.id}" aria-pressed="false">${c.label}</button>`).join('')}
+          </div>
+          <div class="swatches" role="group" aria-label="Color">
+            <span class="swatches__label" aria-hidden="true">Color</span>
+            ${D.colors.map((c) => `<button class="swatch" type="button" data-color="${c.id}" aria-pressed="false" aria-label="${c.label}" title="${c.label}"><span style="background:${c.hex}"></span></button>`).join('')}
+          </div>
+        </div>
+        <div class="toolbar-meta">
+          <div class="row" style="gap:4px 12px"><span id="cat-count" aria-live="polite"></span><span id="cat-active" class="row" style="gap:4px 12px"></span></div>
+          <label class="row" style="gap:10px">Ordenar
+            <select class="select" id="cat-sort">
+              <option value="nuevos">Nuevos primero</option>
+              <option value="az">Nombre A–Z</option>
+              <option value="za">Nombre Z–A</option>
+            </select>
+          </label>
+        </div>
+        <div class="grid-products" id="cat-grid"></div>
+      </section>`;
+  }
+
+  function filteredProducts() {
+    const { cat, color, sort } = state.catalog;
+    const list = D.products.filter((p) => (cat === 'todo' || p.cat === cat) && (!color || p.colors.includes(color)));
+    if (sort === 'az') return list.sort((a, b) => a.name.localeCompare(b.name, 'es'));
+    if (sort === 'za') return list.sort((a, b) => b.name.localeCompare(a.name, 'es'));
+    return list.sort((a, b) => (Number(!!b.isNew) - Number(!!a.isNew)) || a.order - b.order);
+  }
+
+  function updateCatalog() {
+    const c = state.catalog;
+    $$('[data-cat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === c.cat)));
+    $$('[data-color]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.color === c.color)));
+    const list = filteredProducts();
+    $('#cat-count').textContent = `${list.length} ${list.length === 1 ? 'prenda' : 'prendas'}`;
+    const active = [c.cat !== 'todo' && catLabel(c.cat), c.color && colorById.get(c.color).label].filter(Boolean);
+    $('#cat-active').innerHTML = active.length
+      ? `<span>· ${active.join(' · ')}</span><button class="text-btn" type="button" data-clear-filters>Limpiar filtros</button>`
+      : '';
+    $('#cat-grid').innerHTML = list.length
+      ? list.map(productCard).join('')
+      : `<div class="empty">
+          <p class="h3">No hay prendas con esos filtros</p>
+          <p class="muted" style="margin:0">Probá con otro color o categoría.</p>
+          <button class="btn btn--ghost btn--sm" type="button" data-clear-filters>Limpiar filtros</button>
+        </div>`;
+    history.replaceState(null, '', `#/catalogo${c.cat !== 'todo' ? `?cat=${c.cat}` : ''}`);
+  }
+
+  function viewLook() {
+    return `
+      <section class="section--alt"><div class="container section">${lookBlock(state.look, { h: 'h1' })}</div></section>
+      <section class="container section">
+        <div class="section-head">
+          <div><h2 class="h2">Looks anteriores</h2><p class="sub">Tocá una semana para ver cómo lo combinamos.</p></div>
+        </div>
+        <div class="weeks">
+          ${D.looks.map((L, i) => `
+          <button class="week-card" type="button" data-look="${i}" aria-current="${i === state.look}">
+            ${ph(L.tint, 'percha')}
+            <small>${esc(L.week.toUpperCase())}</small>
+            <strong>${esc(L.title)} <em>${esc(L.titleEm)}</em></strong>
+          </button>`).join('')}
+        </div>
+      </section>`;
+  }
+
+  function viewNews() {
+    return `
+      ${pageHead('Novedades', 'Novedades', 'Lo que pasa en Las Castillo: ingresos, looks y novedades del café.')}
+      <section class="container" style="padding-bottom:88px">
+        <div class="pills" role="group" aria-label="Filtrar novedades" style="margin-bottom:32px">
+          ${D.newsTags.map((t) => `<button class="pill" type="button" data-news-tag="${t}" aria-pressed="false">${t}</button>`).join('')}
+        </div>
+        <div class="grid-news" id="news-grid"></div>
+      </section>`;
+  }
+
+  function updateNews() {
+    $$('[data-news-tag]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.newsTag === state.newsTag)));
+    const list = D.news.filter((n) => state.newsTag === 'Todas' || n.tag === state.newsTag);
+    $('#news-grid').innerHTML = list.map(newsCard).join('');
+  }
+
+  const field = (id, label, control, full = false) => `
+    <div class="field${full ? ' field--full' : ''}">
+      <label for="${id}">${label}</label>
+      ${control}
+      <span class="field__error" id="${id}-err"></span>
+    </div>`;
+
+  function reserveForm() {
+    const hours = [];
+    for (let m = 8 * 60 + 30; m <= 20 * 60; m += 30) hours.push(`${Math.floor(m / 60)}:${pad(m % 60)}`);
+    return `
+      <form class="form" id="reserve-form" novalidate>
+        <h3 class="h3 field--full">Tu reserva</h3>
+        ${field('r-name', 'Nombre', '<input id="r-name" name="name" autocomplete="given-name" aria-describedby="r-name-err" required>')}
+        ${field('r-phone', 'Teléfono', '<input id="r-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="11 1234 5678" aria-describedby="r-phone-err" required>')}
+        ${field('r-date', 'Día', `<input id="r-date" name="date" type="date" min="${isoDate(new Date())}" aria-describedby="r-date-err" required>`)}
+        ${field('r-time', 'Horario', `<select id="r-time" name="time" aria-describedby="r-time-err" required><option value="">Elegí un horario</option>${hours.map((h) => `<option>${h}</option>`).join('')}</select>`)}
+        <div class="field">
+          <span class="label" id="r-people-label">Personas</span>
+          <div class="stepper" role="group" aria-labelledby="r-people-label">
+            <button type="button" data-step="-1" aria-label="Una persona menos">−</button>
+            <output id="r-people" aria-live="polite">${state.people}</output>
+            <button type="button" data-step="1" aria-label="Una persona más">+</button>
+          </div>
+        </div>
+        <fieldset class="field fieldset">
+          <legend>Dónde</legend>
+          <div class="row" style="gap:8px">
+            <label class="pill radio-pill"><input type="radio" name="zone" value="adentro" checked>Adentro</label>
+            <label class="pill radio-pill"><input type="radio" name="zone" value="vereda">En la vereda</label>
+          </div>
+        </fieldset>
+        ${field('r-notes', 'Comentarios (opcional)', '<textarea id="r-notes" name="notes" placeholder="Cumpleaños, silla para bebé, etc."></textarea>', true)}
+        <p class="proto-note field--full">Prototipo: la reserva no se envía a ningún lado.</p>
+        <button class="btn field--full" type="submit">Reservar mesa</button>
+      </form>`;
+  }
+
+  function submitReserve(form) {
+    const f = Object.fromEntries(new FormData(form));
+    const errors = {};
+    if (!f.name.trim()) errors['r-name'] = 'Contanos tu nombre.';
+    if (f.phone.replace(/\D/g, '').length < 8) errors['r-phone'] = 'Ingresá un teléfono válido.';
+    if (!f.date) errors['r-date'] = 'Elegí un día.';
+    else if (f.date < isoDate(new Date())) errors['r-date'] = 'Elegí un día a partir de hoy.';
+    if (!f.time) errors['r-time'] = 'Elegí un horario.';
+
+    ['r-name', 'r-phone', 'r-date', 'r-time'].forEach((id) => {
+      const input = $(`#${id}`);
+      const msg = errors[id] || '';
+      input.closest('.field').classList.toggle('has-error', !!msg);
+      input.setAttribute('aria-invalid', String(!!msg));
+      $(`#${id}-err`).textContent = msg;
+    });
+
+    const firstError = Object.keys(errors)[0];
+    if (firstError) { $(`#${firstError}`).focus(); return; }
+
+    const [y, m, d] = f.date.split('-').map(Number);
+    const fecha = new Date(y, m - 1, d).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
+    const n = state.people;
+    $('#reserve-box').innerHTML = `
+      <div class="success" id="reserve-success" tabindex="-1">
+        <span class="success__icon">${icon('check', 28)}</span>
+        <h3 class="h3">¡Listo, ${esc(f.name.trim())}!</h3>
+        <p class="muted" style="margin:0;font-size:17px;line-height:1.6">Te esperamos el <strong>${fecha}</strong> a las <strong>${esc(f.time)}</strong>, mesa para ${n} ${n === 1 ? 'persona' : 'personas'} ${f.zone === 'vereda' ? 'en la vereda' : 'adentro'}. Te vamos a confirmar por WhatsApp.</p>
+        <p class="proto-note">Prototipo: no se envió ninguna reserva.</p>
+        <button class="btn btn--ghost" type="button" data-reserve-again>Hacer otra reserva</button>
+      </div>`;
+    $('#reserve-success').focus();
+  }
+
+  function viewCafe() {
+    const s = D.store;
+    return `
+      <section class="container section split cafe-hero">
+        <div class="stack">
+          <p class="eyebrow">El café</p>
+          <h1 class="h1">Café, pastelería <em>y un rato para vos</em></h1>
+          <p class="lead">Café de especialidad, cosas ricas y opciones saladas. En las mesas de mármol o al aire libre, bajo la pérgola de la vereda.</p>
+          <div class="info-list">
+            <div>${icon('clock')}<span>${esc(s.cafeHours)}</span></div>
+            <div>${icon('sun')}<span>Mesas adentro y en la vereda</span></div>
+          </div>
+          <div class="row">
+            <a class="btn" href="#/cafe#carta">Ver la carta</a>
+            <a class="btn btn--ghost" href="#/cafe#reservar">Reservá tu mesa</a>
+          </div>
+        </div>
+        <div style="justify-self:center;width:100%;max-width:480px">
+          <img src="assets/img/cafe-mesa.jpg" alt="Mesa de mármol con dos cafés con latte art, tarta de limón y tostada con palta y huevo">
+        </div>
+      </section>
+
+      ${LINES()}
+
+      <section class="container section" id="carta">
+        <div class="section-head">
+          <div><h2 class="h2">La carta</h2><p class="sub">Precios a confirmar en el local.</p></div>
+        </div>
+        <div class="pills menu-tabs" role="group" aria-label="Secciones de la carta">
+          ${D.menu.map((m) => `<button class="pill" type="button" data-menu-tab="${m.id}" aria-pressed="false">${m.label}</button>`).join('')}
+        </div>
+        <div class="menu" id="menu-list" aria-live="polite"></div>
+      </section>
+
+      <section class="section--alt" id="reservar">
+        <div class="container section split" style="align-items:start">
+          <div class="stack">
+            <p class="eyebrow">Reservas</p>
+            <h2 class="h2">Reservá tu mesa</h2>
+            <p class="lead">Elegí día, horario y si preferís adentro o en la vereda. Te confirmamos por WhatsApp.</p>
+            <img src="assets/img/vereda.jpg" alt="Mesas al aire libre bajo la pérgola de madera" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius-lg)">
+          </div>
+          <div class="reserve" id="reserve-box">${reserveForm()}</div>
+        </div>
+      </section>`;
+  }
+
+  function updateMenu() {
+    $$('[data-menu-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.menuTab === state.menuTab)));
+    const section = D.menu.find((m) => m.id === state.menuTab);
+    $('#menu-list').innerHTML = section.items.map(menuItem).join('');
+  }
+
+  function viewLocal() {
+    return `
+      <section class="container section">${localBlock('h1')}</section>
+      <section class="section--alt">
+        <div class="container section">
+          <div class="section-head">
+            <div><h2 class="h2">Cómo comprar</h2><p class="sub">Simple, como en el local.</p></div>
+          </div>
+          <ol class="steps">
+            <li>
+              <span class="steps__n">1</span>
+              <h3 class="h3">Elegí</h3>
+              <p>Mirá el catálogo y el look de la semana. Guardá lo que te guste en favoritos.</p>
+              <a class="link-arrow" href="#/catalogo">Ir al catálogo${icon('arrow', 16)}</a>
+            </li>
+            <li>
+              <span class="steps__n">2</span>
+              <h3 class="h3">Consultanos</h3>
+              <p>Escribinos por WhatsApp con tus favoritos y te confirmamos talles y stock.</p>
+              <button class="link-arrow" type="button" data-action="open-favs">Ver mis favoritos${icon('arrow', 16)}</button>
+            </li>
+            <li>
+              <span class="steps__n">3</span>
+              <h3 class="h3">Pasá a probarte</h3>
+              <p>Vení al local a buscar tus prendas y, si querés, quedate a tomar un café.</p>
+              <a class="link-arrow" href="#/cafe">Ver la carta${icon('arrow', 16)}</a>
+            </li>
+          </ol>
+        </div>
+      </section>`;
+  }
+
+  /* ---------- Router ---------- */
+
+  const VIEWS = {
+    '': { title: 'Looks y café', render: viewHome },
+    novedades: { title: 'Novedades', render: viewNews, mount: updateNews },
+    look: { title: 'Look semanal', render: viewLook },
+    catalogo: {
+      title: 'Catálogo',
+      render: viewCatalog,
+      mount: () => { $('#cat-sort').value = state.catalog.sort; updateCatalog(); }
+    },
+    cafe: { title: 'Café', render: viewCafe, mount: updateMenu },
+    local: { title: 'El local', render: viewLocal }
+  };
+
+  function parseHash() {
+    let h = location.hash.slice(1);
+    if (h && !h.startsWith('/')) return null; // ancla común, por ejemplo #app
+    h = h.replace(/^\//, '');
+    let anchor = '';
+    const ai = h.indexOf('#');
+    if (ai >= 0) { anchor = h.slice(ai + 1); h = h.slice(0, ai); }
+    const [path, qs = ''] = h.split('?');
+    return { path, params: new URLSearchParams(qs), anchor };
+  }
+
+  function router(focusMain = true) {
+    let route = parseHash();
+    if (!route) {
+      if (app.childElementCount) return;
+      route = { path: '', params: new URLSearchParams(), anchor: '' };
+    }
+    const key = VIEWS[route.path] ? route.path : '';
+    const view = VIEWS[key];
+
+    if (key === 'catalogo') {
+      const cat = route.params.get('cat');
+      state.catalog.cat = D.categories.some((c) => c.id === cat) ? cat : 'todo';
+    }
+
+    closeOverlays(false);
+    closeMenu();
+    app.innerHTML = `<div class="view">${view.render()}</div>`;
+    if (view.mount) view.mount();
+    syncFavs();
+
+    document.title = `${view.title} · Las Castillo`;
+    $$('.nav a').forEach((a) => {
+      if (a.dataset.route === key) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+
+    const target = route.anchor && document.getElementById(route.anchor);
+    if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    else window.scrollTo({ top: 0, behavior: 'instant' });
+    if (focusMain) app.focus({ preventScroll: true });
+  }
+
+  /* ---------- Menú mobile ---------- */
+
+  function setMenu(open) {
+    const nav = $('#nav');
+    const btn = $('.menu-btn');
+    nav.classList.toggle('is-open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+  }
+  const closeMenu = () => setMenu(false);
+
+  /* ---------- Eventos ---------- */
+
+  document.addEventListener('click', (e) => {
+    const t = e.target;
+    const hit = (sel) => t.closest(sel);
+    let el;
+
+    if ((el = hit('[data-action]'))) {
+      const action = el.dataset.action;
+      if (action === 'open-search') {
+        openOverlay('#search', '#search-input');
+        renderSearch($('#search-input').value);
+      } else if (action === 'open-favs') {
+        renderDrawer();
+        openOverlay('#drawer');
+      } else if (action === 'close-overlay') {
+        closeOverlays();
+      } else if (action === 'toggle-menu') {
+        setMenu(!$('#nav').classList.contains('is-open'));
+      }
+      return;
+    }
+
+    if ((el = hit('[data-fav]'))) {
+      const p = productById.get(el.dataset.fav);
+      toggleFav(p.id);
+      toast(state.favs.has(p.id) ? `Guardaste «${p.name}» en favoritos` : `Quitaste «${p.name}» de favoritos`);
+      return;
+    }
+    if ((el = hit('[data-unfav]'))) { toggleFav(el.dataset.unfav, false); return; }
+    if ((el = hit('[data-consult]'))) { consult(el.dataset.consult, el.hasAttribute('data-with-size')); return; }
+    if ((el = hit('[data-product]'))) { openProduct(el.dataset.product); return; }
+
+    if ((el = hit('[data-size]'))) {
+      state.modalSize = el.dataset.size;
+      $$('#modal [data-size]').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));
+      $('#size-hint').textContent = '';
+      return;
+    }
+
+    if ((el = hit('[data-cat]'))) { state.catalog.cat = el.dataset.cat; updateCatalog(); return; }
+    if ((el = hit('[data-color]'))) {
+      const c = el.dataset.color;
+      state.catalog.color = state.catalog.color === c ? null : c;
+      updateCatalog();
+      return;
+    }
+    if (hit('[data-clear-filters]')) {
+      state.catalog.cat = 'todo';
+      state.catalog.color = null;
+      updateCatalog();
+      return;
+    }
+
+    if ((el = hit('[data-look]'))) { state.look = Number(el.dataset.look); router(); return; }
+    if ((el = hit('[data-consult-look]'))) {
+      const L = D.looks[Number(el.dataset.consultLook)];
+      waToast(`Hola! Quiero consultar por el look "${L.title} ${L.titleEm}": ${L.items.map((i) => productById.get(i.id).name).join(', ')}`);
+      return;
+    }
+    if ((el = hit('[data-save-look]'))) {
+      const L = D.looks[Number(el.dataset.saveLook)];
+      L.items.forEach((i) => toggleFav(i.id, true));
+      toast(`Guardaste las ${L.items.length} prendas del look en favoritos`);
+      return;
+    }
+
+    if ((el = hit('[data-news-tag]'))) { state.newsTag = el.dataset.newsTag; updateNews(); return; }
+    if ((el = hit('[data-news]'))) { openNews(el.dataset.news); return; }
+    if ((el = hit('[data-menu-tab]'))) { state.menuTab = el.dataset.menuTab; updateMenu(); return; }
+
+    if ((el = hit('[data-step]'))) {
+      state.people = Math.min(12, Math.max(1, state.people + Number(el.dataset.step)));
+      $('#r-people').textContent = state.people;
+      return;
+    }
+    if (hit('[data-reserve-again]')) {
+      $('#reserve-box').innerHTML = reserveForm();
+      $('#r-name').focus();
+      return;
+    }
+
+    if (hit('[data-consult-favs]')) {
+      const names = [...state.favs].map((id) => productById.get(id).name);
+      waToast(`Hola! Me interesan: ${names.join(', ')}`);
+      return;
+    }
+    if (hit('[data-clear-favs]')) {
+      state.favs.clear();
+      storage.set('lc-favs', []);
+      syncFavs();
+      toast('Vaciaste tus favoritos');
+      return;
+    }
+
+    if ((el = hit('[data-proto]'))) {
+      toast(el.dataset.proto === 'maps'
+        ? 'Prototipo: acá se abriría Google Maps con la dirección del local'
+        : 'Prototipo: acá se abriría WhatsApp para escribirle al local');
+      return;
+    }
+
+    if ((el = hit('a[href^="#/"]'))) {
+      if (el.dataset.lookLink !== undefined) state.look = Number(el.dataset.lookLink);
+      closeOverlays(false);
+      closeMenu();
+      if (el.getAttribute('href') === location.hash) { e.preventDefault(); router(); }
+      return;
+    }
+
+    // Clic en el fondo oscuro de un overlay
+    if (t.classList && t.classList.contains('overlay')) closeOverlays();
+  });
+
+  // Resalta el número del look y su prenda en la lista a la vez
+  const setSpot = (id) => $$('[data-spot]').forEach((el) => el.classList.toggle('is-active', el.dataset.spot === id));
+  ['mouseover', 'focusin'].forEach((type) => document.addEventListener(type, (e) => {
+    const s = e.target.closest && e.target.closest('[data-spot]');
+    if (s) setSpot(s.dataset.spot);
+  }));
+
+  document.addEventListener('change', (e) => {
+    if (e.target.id === 'cat-sort') { state.catalog.sort = e.target.value; updateCatalog(); }
+  });
+
+  document.addEventListener('submit', (e) => {
+    if (e.target.id === 'reserve-form') { e.preventDefault(); submitReserve(e.target); }
+  });
+
+  const searchInput = $('#search-input');
+  searchInput.addEventListener('input', () => renderSearch(searchInput.value));
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const first = $('#search-results [data-product]');
+      if (first) openProduct(first.dataset.product);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (openOverlayEl()) closeOverlays(); else closeMenu();
+      return;
+    }
+    if (e.key === 'Tab') {
+      const overlay = openOverlayEl();
+      if (!overlay) return;
+      const f = focusables(overlay);
+      if (!f.length) return;
+      const first = f[0];
+      const last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  window.addEventListener('hashchange', () => router());
+
+  syncFavs();
+  router(false);
+})();
