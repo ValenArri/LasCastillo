@@ -35,17 +35,6 @@
 
 html { scroll-behavior: smooth; }
 
-/* Hilos del fondo (js/lineas.js): detrás de todo, se mueven con el scroll */
-.bg-lines {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  z-index: -1;
-  pointer-events: none;
-}
-@media print { .bg-lines { display: none; } }
-
 body {
   margin: 0;
   background: var(--bg);
@@ -410,6 +399,13 @@ main:focus { outline: none; }
 
 /* Hero */
 .hero { position: relative; overflow: hidden; }
+.hero__lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
 .hero .container { position: relative; padding-top: 64px; padding-bottom: 80px; }
 .hero__media { position: relative; justify-self: center; width: 100%; max-width: 460px; }
 .hero__media img,

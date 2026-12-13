@@ -71,6 +71,7 @@
   const LINES = (reverse = false) =>
     `<div class="container" aria-hidden="true"><div class="lines${reverse ? ' lines--reverse' : ''}"><span></span><span></span><span></span><span></span></div></div>`;
 
+  const HERO_LINES = '<svg class="hero__lines" aria-hidden="true" viewBox="0 0 1440 700" preserveAspectRatio="none" fill="none" stroke="#E2DDD6" stroke-linecap="round"><path d="M-20 130C200 170 320 70 520 150s300 120 480 40 300-60 460 40" stroke-width="1.6"/><path d="M-20 540c200-50 380 80 660 20s400-120 820-40" stroke-width="1.1"/><path d="M300-10c40 130-40 230 80 350" stroke-width="0.9"/><path d="M1180 710c-60-100 60-180 20-280" stroke-width="1.1"/></svg>';
 
   /* ---------- Estado ---------- */
 
@@ -452,6 +453,7 @@
     const nuevos = D.products.filter((p) => p.isNew).slice(0, 4);
     return `
       <section class="hero">
+        ${HERO_LINES}
         <div class="container split">
           <div class="stack">
             <p class="eyebrow">Moda · Don Torcuato</p>

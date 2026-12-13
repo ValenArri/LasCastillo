@@ -31,8 +31,6 @@ En todas las páginas también se puede:
 
 En el celular el catálogo se ve de a dos columnas y los filtros van en una fila que se desliza de costado.
 
-De fondo hay unos hilos finos que acompañan el scroll: bajan por la página, cambian de forma y de largo y de a ratos dan una vuelta. Al subir, desandan el camino. Si el celular o la compu tienen activado "reducir movimiento", quedan quietos. Los colores y las formas se ajustan al principio de `js/lineas.js`.
-
 ## Estructura
 
 ```
@@ -40,7 +38,6 @@ index.html        Estructura fija: barra de anuncio, encabezado, pie y ventanas
 css/styles.css    Estilos y variables de diseño (colores, tipografías, radios)
 js/data.js        Contenido: productos, looks, novedades, carta del café y datos del local
 js/app.js         Rutas, vistas e interacciones
-js/lineas.js      Hilos animados del fondo
 assets/img/       Fotos del local y del café, íconos de la pestaña (icono-*.png)
                   y la imagen que se ve al compartir el link (compartir.jpg)
   productos/      Fotos de las prendas (cuadradas a 4:5)
