@@ -406,6 +406,9 @@ main:focus { outline: none; }
   height: 100%;
   pointer-events: none;
 }
+/* Con el inicio en una sola columna el texto ocupa todo el ancho y la línea
+   de arriba lo cruzaría: queda solo la de abajo. */
+@media (max-width: 979px) { .hero__line-top { display: none; } }
 .hero .container { position: relative; padding-top: 64px; padding-bottom: 80px; }
 .hero__media { position: relative; justify-self: center; width: 100%; max-width: 460px; }
 .hero__media img,
