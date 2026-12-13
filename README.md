@@ -17,7 +17,7 @@ npx serve .
 | `#/` | Portada: presentación y nuevos ingresos. El resto se abre desde el menú |
 | `#/novedades` | Novedades con filtro por tema y detalle en ventana |
 | `#/look` | Look semanal con puntos sobre la foto, lista de prendas y looks anteriores |
-| `#/catalogo` | Catálogo con filtros por categoría y color, orden y ficha de cada prenda |
+| `#/catalogo` | Catálogo de 120 prendas con filtros por categoría y color, orden y ficha de cada prenda. Se muestran de a 24, con un botón «Ver más prendas» |
 | `#/cafe` | Carta del café por secciones y formulario de reserva de mesa |
 | `#/local` | Dirección, horarios, contacto y pasos para comprar |
 
@@ -42,9 +42,9 @@ assets/img/       Fotos del local y del café
 
 ## Qué es real y qué es de muestra
 
-**Real**, de la tienda de WhatsApp de Las Castillo: las seis primeras prendas del catálogo, con su foto y su precio. Son la camisa militar, la camisa broderie, el vestido mangas estampado, la campera de encaje, la musculosa y el jean. También son reales las fotos del local y del café, la carta del Coffee Club y los datos del local: dirección, horarios y WhatsApp, sacados del perfil de empresa de WhatsApp.
+**Real**, de la tienda de WhatsApp de Las Castillo: las seis primeras prendas del catálogo, con su foto y su precio. Son la camisa militar, la camisa broderie, el vestido mangas estampado, la campera de encaje, la musculosa y el jean. También son reales las fotos del local y del café, la carta del Coffee Club y los datos del local: dirección, horarios y WhatsApp, sacados del perfil de empresa de WhatsApp. El café abre en el mismo horario que la tienda, de lunes a sábado de 9 a 19 h; las reservas se pueden pedir hasta las 18:30.
 
-**De muestra**, para presentar la propuesta: las otras 14 prendas, las fotos de los tres looks y la de los croissants de las novedades. En `js/data.js` esas prendas llevan `example: true`. Sus precios son de referencia, en el mismo rango que los reales. Las fechas de las novedades también son de ejemplo. Las fotos son de [Unsplash](https://unsplash.com/license), que permite usarlas gratis y sin atribución:
+**De muestra**, para presentar la propuesta: las otras 114 prendas, las fotos de los tres looks y la de los croissants de las novedades. En `js/data.js` esas prendas llevan `example: true`. Sus precios son de referencia, en el mismo rango que los reales. Las fechas de las novedades también son de ejemplo. Las fotos son de [Unsplash](https://unsplash.com/license), que permite usarlas gratis y sin atribución:
 
 | Archivo | Foto original |
 | --- | --- |
@@ -63,10 +63,106 @@ assets/img/       Fotos del local y del café
 | `productos/aros-argolla.jpg` | `images.unsplash.com/photo-1617038220319-276d3cfab638` |
 | `novedades/croissants.jpg` | `images.unsplash.com/photo-1530610476181-d83430b64dcd` |
 
+<details>
+<summary>Fotos de las otras 100 prendas de muestra</summary>
+
+Algunas fotos dan más de una prenda: se recortó cada una por separado.
+
+| Archivo | Foto original |
+| --- | --- |
+| `productos/blusa-rosa-volados.jpg` | `images.unsplash.com/photo-1495121605193-b116b5b9c5fe` |
+| `productos/musculosa-modal.jpg` | `images.unsplash.com/photo-1525171254930-643fc658b64e` |
+| `productos/cardigan-largo-cinto.jpg` | `images.unsplash.com/photo-1484327973588-c31f829103fe` |
+| `productos/vestido-largo-rosa.jpg` | `images.unsplash.com/photo-1499939667766-4afceb292d05` |
+| `productos/jean-gris.jpg` | `images.unsplash.com/photo-1467043237213-65f2da53396f` |
+| `productos/pollera-tul.jpg` | `images.unsplash.com/photo-1509551388413-e18d0ac5d495` |
+| `productos/tapado-rosa.jpg` | `images.unsplash.com/photo-1485462537746-965f33f7f6a7` |
+| `productos/sombrero-paja.jpg`, `productos/blusa-rayada-hombros.jpg` | `images.unsplash.com/photo-1503185912284-5271ff81b9a8` |
+| `productos/top-tejido-gris.jpg` | `images.unsplash.com/photo-1534126416832-a88fdf2911c2` |
+| `productos/polera-celeste.jpg` | `images.unsplash.com/photo-1504703395950-b89145a5425b` |
+| `productos/enterito-mostaza.jpg` | `images.unsplash.com/photo-1503104834685-7205e8607eb9` |
+| `productos/jean-chupin-claro.jpg` | `images.unsplash.com/photo-1475178626620-a4d074967452` |
+| `productos/short-jean-gris.jpg`, `productos/blusa-mangas-abullonadas.jpg` | `images.unsplash.com/photo-1549062572-544a64fb0c56` |
+| `productos/trench-camel.jpg` | `images.unsplash.com/photo-1539533018447-63fcce2678e3` |
+| `productos/aros-geometricos.jpg` | `images.unsplash.com/photo-1549439602-43ebca2327af` |
+| `productos/blusa-animal-print.jpg` | `images.unsplash.com/photo-1548142813-c348350df52b` |
+| `productos/chomba-pique.jpg` | `images.unsplash.com/photo-1586363104862-3a5e2ab60d99` |
+| `productos/sweater-crudo-cafe.jpg` | `images.unsplash.com/photo-1517487881594-2787fef5ebf7` |
+| `productos/vestido-solero-rojo.jpg` | `images.unsplash.com/photo-1542295669297-4d352b042bca` |
+| `productos/pantalon-terracota.jpg` | `images.unsplash.com/photo-1513373319109-eb154073eb0b` |
+| `productos/pollera-larga-negra.jpg`, `productos/polera-negra.jpg` | `images.unsplash.com/photo-1550639525-c97d455acf70` |
+| `productos/campera-jean-clasica.jpg` | `images.unsplash.com/photo-1543076447-215ad9ba6923` |
+| `productos/bolso-plisado-azul.jpg` | `images.unsplash.com/photo-1564422170194-896b89110ef8` |
+| `productos/remera-celeste.jpg` | `images.unsplash.com/photo-1564584217132-2271feaeb3c5` |
+| `productos/sweater-rosa.jpg` | `images.unsplash.com/photo-1518577915332-c2a19f149a75` |
+| `productos/mono-gris.jpg` | `images.unsplash.com/photo-1545291730-faff8ca1d4b0` |
+| `productos/jean-mom.jpg` | `images.unsplash.com/photo-1576995853123-5a10305d93c0` |
+| `productos/pollera-plisada-beige.jpg` | `images.unsplash.com/photo-1551163943-3f6a855d1153` |
+| `productos/campera-jean-oversize.jpg` | `images.unsplash.com/photo-1546961329-78bef0414d7c` |
+| `productos/cartera-negra-cadena.jpg` | `images.unsplash.com/photo-1589363358751-ab05797e5629` |
+| `productos/blusa-flores.jpg` | `images.unsplash.com/photo-1612423284934-2850a4ea6b0f` |
+| `productos/remera-mostaza.jpg`, `productos/remera-roja.jpg`, `productos/remera-azul.jpg`, `productos/remera-negra.jpg`, `productos/remera-blanca.jpg` | `images.unsplash.com/photo-1562157873-818bc0726f68` |
+| `productos/mono-blanco.jpg` | `images.unsplash.com/photo-1566206091558-7f218b696731` |
+| `productos/jean-wide-leg.jpg`, `productos/musculosa-blanca.jpg` | `images.unsplash.com/photo-1598554747436-c9293d6a588f` |
+| `productos/pollera-plisada-rosa.jpg` | `images.unsplash.com/photo-1577900232427-18219b9166a0` |
+| `productos/blazer-crudo-flor.jpg` | `images.unsplash.com/photo-1571513722275-4b41940f54b8` |
+| `productos/bijou-plateado.jpg` | `images.unsplash.com/photo-1606760227091-3dd870d97f1d` |
+| `productos/blusa-sin-mangas.jpg` | `images.unsplash.com/photo-1624206112918-f140f087f9b5` |
+| `productos/sweater-punto-ingles.jpg` | `images.unsplash.com/photo-1574201635302-388dd92a4c3f` |
+| `productos/vestido-camisero-bordo.jpg` | `images.unsplash.com/photo-1585487000160-6ebcfceb0d03` |
+| `productos/pantalon-lino-beige.jpg`, `productos/sweater-terracota.jpg` | `images.unsplash.com/photo-1603400521630-9f2de124b33b` |
+| `productos/pollera-tableada-blanca.jpg` | `images.unsplash.com/photo-1582142306909-195724d33ffc` |
+| `productos/tapado-cuadros.jpg` | `images.unsplash.com/photo-1578632292335-df3abbb0d586` |
+| `productos/billetera-cuero.jpg` | `images.unsplash.com/photo-1627123424574-724758594e93` |
+| `productos/blusa-encaje.jpg` | `images.unsplash.com/photo-1509319117193-57bab727e09d` |
+| `productos/polera-roja.jpg` | `images.unsplash.com/photo-1584670747417-594a9412fba5` |
+| `productos/vestido-lino-coral.jpg` | `images.unsplash.com/photo-1596783074918-c84cb06531ca` |
+| `productos/pantalon-rosa.jpg` | `images.unsplash.com/photo-1621184455862-c163dfb30e0f` |
+| `productos/short-jean.jpg` | `images.unsplash.com/photo-1591195853828-11db59a44f6b` |
+| `productos/blazer-cuadros.jpg` | `images.unsplash.com/photo-1597586124394-fbd6ef244026` |
+| `productos/gorro-lana-terracota.jpg` | `images.unsplash.com/photo-1556905055-8f358a7a47b2` |
+| `productos/blusa-paisley.jpg` | `images.unsplash.com/photo-1525845859779-54d477ff291f` |
+| `productos/vestido-verde-agua.jpg` | `images.unsplash.com/photo-1609357605129-26f69add5d6e` |
+| `productos/jean-recto.jpg` | `images.unsplash.com/photo-1604176354204-9268737828e4` |
+| `productos/pollera-volados-crema.jpg`, `productos/top-negro.jpg` | `images.unsplash.com/photo-1592301933927-35b597393c0a` |
+| `productos/blazer-largo-blanco.jpg` | `images.unsplash.com/photo-1632149877166-f75d49000351` |
+| `productos/collar-perlas.jpg` | `images.unsplash.com/photo-1515562141207-7a88fb7ce338` |
+| `productos/camisa-celeste.jpg` | `images.unsplash.com/photo-1558171813-4c088753af8f` |
+| `productos/sweater-beige.jpg` | `images.unsplash.com/photo-1631541909061-71e349d1f203` |
+| `productos/enterito-oliva.jpg` | `images.unsplash.com/photo-1618932260643-eee4a2f652a6` |
+| `productos/jean-oscuro.jpg` | `images.unsplash.com/photo-1624378439575-d8705ad7ae80` |
+| `productos/pollera-negra-botones.jpg`, `productos/blusa-romantica.jpg` | `images.unsplash.com/photo-1583846783214-7229a91b20ed` |
+| `productos/tapado-rojo.jpg` | `images.unsplash.com/photo-1513094735237-8f2714d57c13` |
+| `productos/collar-medallas.jpg` | `images.unsplash.com/photo-1506630448388-4e683c67ddb0` |
+| `productos/blusa-poplin.jpg` | `images.unsplash.com/photo-1581338834647-b0fb40704e21` |
+| `productos/top-tejido-guarda.jpg` | `images.unsplash.com/photo-1475180098004-ca77a66827be` |
+| `productos/vestido-cruzado-floral.jpg` | `images.unsplash.com/photo-1496747611176-843222e1e57c` |
+| `productos/pantalon-celeste-elastico.jpg` | `images.unsplash.com/photo-1506629082955-511b1aa562c8` |
+| `productos/pulsera-dorada.jpg` | `images.unsplash.com/photo-1611591437281-460bfbe1220a` |
+| `productos/camisa-rayada.jpg` | `images.unsplash.com/photo-1589810635657-232948472d98` |
+| `productos/sweater-hilo-neutro.jpg` | `images.unsplash.com/photo-1558769132-cb1aea458c5e` |
+| `productos/vestido-hombros-blanco.jpg` | `images.unsplash.com/photo-1515372039744-b8f02a3ae446` |
+| `productos/cartera-rosa.jpg` | `images.unsplash.com/photo-1566150905458-1bf1fc113f0d` |
+| `productos/buzo-frisa-blanco.jpg` | `images.unsplash.com/photo-1620799140408-edc6dcb6d633` |
+| `productos/vestido-camisero-jean.jpg` | `images.unsplash.com/photo-1591369822096-ffd140ec948f` |
+| `productos/botitas-cuero.jpg`, `productos/anteojos-sol.jpg`, `productos/cinto-cuero.jpg` | `images.unsplash.com/photo-1479064555552-3ef4979f8908` |
+| `productos/blusa-volados-naranja.jpg` | `images.unsplash.com/photo-1532453288672-3a27e9be9efd` |
+| `productos/sweater-naranja.jpg` | `images.unsplash.com/photo-1578587018452-892bacefd3f2` |
+| `productos/vestido-lino-blanco.jpg` | `images.unsplash.com/photo-1617019114583-affb34d1b3cd` |
+| `productos/blusa-gasa.jpg` | `images.unsplash.com/photo-1490481651871-ab68de25d43d` |
+| `productos/vestido-rojo-cinto.jpg` | `images.unsplash.com/photo-1572804013309-59a88b7e92f1` |
+| `productos/vestido-gris-hombros.jpg` | `images.unsplash.com/photo-1496217590455-aa63a8350eea` |
+| `productos/mochila-blanca.jpg` | `images.unsplash.com/photo-1506152983158-b4a74a01c721` |
+| `productos/vestido-largo-celeste.jpg` | `images.unsplash.com/photo-1539008835657-9e8e9680c956` |
+| `productos/stilettos-gamuza.jpg` | `images.unsplash.com/photo-1515347619252-60a4bf4fff4f` |
+| `productos/vestido-rayado.jpg` | `images.unsplash.com/photo-1548549557-dbe9946621da` |
+| `productos/botinetas-gamuza.jpg` | `images.unsplash.com/photo-1605733160314-4fc7dac4bb16` |
+
+</details>
+
 Para cambiar una prenda de muestra por una real, reemplazá su foto en `assets/img/productos/` y actualizá su nombre, precio, talles y descripción en `js/data.js`. Después sacale el `example: true`.
 
 ## Para completar
 
-- Los horarios del café: siguen como `[Días y horarios del café]` en `js/data.js`.
 - Los talles de las seis prendas reales: por ahora dicen «Consultá talles», salvo el jean, que va del 38 al 50.
 - La reserva de mesa todavía no se envía a ningún lado. Para conectarla hace falta saber a qué número de WhatsApp tienen que llegar las reservas del café.

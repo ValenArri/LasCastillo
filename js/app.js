@@ -85,7 +85,7 @@
 
   const state = {
     favs: new Set(storage.get('lc-favs', []).filter((id) => productById.has(id))),
-    catalog: { cat: 'todo', color: null, sort: 'nuevos' },
+    catalog: { cat: 'todo', color: null, sort: 'nuevos', shown: 0 },
     look: 0,
     newsTag: 'Todas',
     menuTab: D.menu[0].id,
@@ -483,6 +483,7 @@
           </label>
         </div>
         <div class="grid-products" id="cat-grid"></div>
+        <div class="cat-more" id="cat-more"></div>
       </section>`;
   }
 
@@ -494,23 +495,36 @@
     return list.sort((a, b) => (Number(!!b.isNew) - Number(!!a.isNew)) || a.order - b.order);
   }
 
-  function updateCatalog() {
+  /* El catálogo se muestra de a CAT_PAGE prendas; "Ver más" suma otra tanda.
+     Cambiar un filtro o el orden vuelve a la primera tanda. */
+  const CAT_PAGE = 24;
+
+  function updateCatalog(more = false) {
     const c = state.catalog;
     $$('[data-cat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === c.cat)));
     $$('[data-color]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.color === c.color)));
     const list = filteredProducts();
+    const before = more ? c.shown : 0;
+    c.shown = more ? c.shown + CAT_PAGE : CAT_PAGE;
+    const visible = list.slice(0, c.shown);
     $('#cat-count').textContent = `${list.length} ${list.length === 1 ? 'prenda' : 'prendas'}`;
     const active = [c.cat !== 'todo' && catLabel(c.cat), c.color && colorById.get(c.color).label].filter(Boolean);
     $('#cat-active').innerHTML = active.length
       ? `<span>· ${active.join(' · ')}</span><button class="text-btn" type="button" data-clear-filters>Limpiar filtros</button>`
       : '';
     $('#cat-grid').innerHTML = list.length
-      ? list.map(productCard).join('')
+      ? visible.map(productCard).join('')
       : `<div class="empty">
           <p class="h3">No hay prendas con esos filtros</p>
           <p class="muted" style="margin:0">Probá con otro color o categoría.</p>
           <button class="btn btn--ghost btn--sm" type="button" data-clear-filters>Limpiar filtros</button>
         </div>`;
+    $('#cat-more').innerHTML = list.length > visible.length
+      ? `<p>Viendo ${visible.length} de ${list.length} prendas</p>
+         <button class="btn btn--ghost" type="button" data-cat-more>Ver más prendas</button>`
+      : '';
+    /* Con "Ver más", el foco pasa a la primera prenda nueva para seguir recorriendo con teclado */
+    if (more) $$('#cat-grid .product__name button')[before]?.focus({ preventScroll: true });
     history.replaceState(null, '', `#/catalogo${c.cat !== 'todo' ? `?cat=${c.cat}` : ''}`);
   }
 
@@ -558,7 +572,8 @@
 
   function reserveForm() {
     const hours = [];
-    for (let m = 8 * 60 + 30; m <= 20 * 60; m += 30) hours.push(`${Math.floor(m / 60)}:${pad(m % 60)}`);
+    // El café abre de lunes a sábado de 9 a 19 h: la última mesa se reserva a las 18:30
+    for (let m = 9 * 60; m <= 18 * 60 + 30; m += 30) hours.push(`${Math.floor(m / 60)}:${pad(m % 60)}`);
     return `
       <form class="form" id="reserve-form" novalidate>
         <h3 class="h3 field--full">Tu reserva</h3>
@@ -594,6 +609,7 @@
     if (f.phone.replace(/\D/g, '').length < 8) errors['r-phone'] = 'Ingresá un teléfono válido.';
     if (!f.date) errors['r-date'] = 'Elegí un día.';
     else if (f.date < isoDate(new Date())) errors['r-date'] = 'Elegí un día a partir de hoy.';
+    else if (new Date(`${f.date}T12:00`).getDay() === 0) errors['r-date'] = 'Los domingos está cerrado. Elegí otro día.';
     if (!f.time) errors['r-time'] = 'Elegí un horario.';
 
     ['r-name', 'r-phone', 'r-date', 'r-time'].forEach((id) => {
@@ -818,6 +834,7 @@
     }
 
     if ((el = hit('[data-cat]'))) { state.catalog.cat = el.dataset.cat; updateCatalog(); return; }
+    if (hit('[data-cat-more]')) { updateCatalog(true); return; }
     if ((el = hit('[data-color]'))) {
       const c = el.dataset.color;
       state.catalog.color = state.catalog.color === c ? null : c;
