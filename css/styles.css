@@ -1059,11 +1059,15 @@ main:focus { outline: none; }
   margin: 0;
 }
 
+/* Fotos en lugar de los placeholders: mismo tamaño, sin relleno */
+.ph.ph--img { display: block; padding: 0; object-fit: cover; }
+
 @media (max-width: 640px) {
   :root { --pad: 20px; }
   .section { padding-top: 64px; padding-bottom: 64px; }
   .modal__body { padding: 28px 22px; }
   .modal__grid .ph { min-height: 260px; }
+  .modal__grid .ph--img { height: auto; aspect-ratio: 4 / 5; max-height: 62vh; }
   .reserve { padding: 24px 20px; }
   .logo { font-size: 18px; letter-spacing: 0.28em; }
 }

@@ -18,9 +18,9 @@
   const pad = (n) => String(n).padStart(2, '0');
   const isoDate = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 
-  const PRICE = '$ [precio]';
   const IG_URL = D.store.instagramUrl;
   const money = (n) => `$${n.toLocaleString('es-AR')}`;
+  const priceOf = (p) => (p.price ? money(p.price) : '$ [precio]');
   const productById = new Map(D.products.map((p) => [p.id, p]));
   const colorById = new Map(D.colors.map((c) => [c.id, c]));
   const catLabel = (id) => (D.categories.find((c) => c.id === id) || {}).label || '';
@@ -61,6 +61,11 @@
 
   const ph = (tint, drawing, label = '', cls = '') =>
     `<div class="ph ${cls}" style="background:${tint}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G[drawing] || G.percha}</svg>${label ? `<span>${esc(label)}</span>` : ''}</div>`;
+
+  /* Foto de una prenda o de un look; si todavía no tiene, el placeholder. */
+  const pic = (item, label = '', cls = '') => (item.image
+    ? `<img class="ph ph--img ${cls}" src="${item.image}" alt="${esc(item.alt ?? item.name ?? '')}" loading="lazy" style="background:${item.tint || '#E9DFD3'}">`
+    : ph(item.tint, item.icon, label, cls));
 
   const LINES = (reverse = false) =>
     `<div class="container" aria-hidden="true"><div class="lines${reverse ? ' lines--reverse' : ''}"><span></span><span></span><span></span><span></span></div></div>`;
@@ -152,10 +157,10 @@
     body.innerHTML = items.length
       ? items.map((p) => `
         <div class="fav-row">
-          ${ph(p.tint, p.icon)}
+          ${pic({ ...p, alt: '' })}
           <div class="fav-row__info">
             <p><button type="button" data-product="${p.id}">${esc(p.name)}</button></p>
-            <p class="muted" style="font-size:14px">${PRICE} · ${esc(sizesText(p))}</p>
+            <p class="muted" style="font-size:14px">${priceOf(p)} · ${esc(sizesText(p))}</p>
           </div>
           <button class="icon-btn" type="button" data-unfav="${p.id}" aria-label="Quitar ${esc(p.name)} de favoritos">${icon('close', 18)}</button>
         </div>`).join('')
@@ -215,11 +220,11 @@
     panel.innerHTML = `
       <button class="icon-btn modal__close" type="button" data-action="close-overlay" aria-label="Cerrar">${icon('close')}</button>
       <div class="modal__grid">
-        ${ph(p.tint, p.icon, `Foto: ${p.name}`)}
+        ${pic(p, `Foto: ${p.name}`)}
         <div class="modal__body">
           <p class="breadcrumb" style="margin:0">${catLabel(p.cat)}${p.badge ? ` · <span style="color:var(--accent)">${esc(p.badge)}</span>` : ''}</p>
           <h2 class="h2" id="modal-title">${esc(p.name)}</h2>
-          <p class="price" style="margin:0;font-size:20px">${PRICE}</p>
+          <p class="price" style="margin:0;font-size:20px">${priceOf(p)}</p>
           <p class="muted" style="margin:0;line-height:1.6">${esc(p.desc)}</p>
           <div>
             <p class="opt-label">Color</p>
@@ -296,8 +301,8 @@
     const title = q ? `${list.length} ${list.length === 1 ? 'resultado' : 'resultados'}` : 'Nuevos ingresos';
     box.innerHTML = `<p class="search__hint">${title}</p>${list.map((p) => `
       <button class="result" type="button" data-product="${p.id}">
-        ${ph(p.tint, p.icon)}
-        <span>${highlight(p.name, q)}<small>${catLabel(p.cat)} · ${PRICE}</small></span>
+        ${pic({ ...p, alt: '' })}
+        <span>${highlight(p.name, q)}<small>${catLabel(p.cat)} · ${priceOf(p)}</small></span>
       </button>`).join('')}`;
   }
 
@@ -307,7 +312,7 @@
     return `
       <article class="product">
         <div class="product__media">
-          <button class="product__open" type="button" data-product="${p.id}" tabindex="-1" aria-hidden="true">${ph(p.tint, p.icon, p.name)}</button>
+          <button class="product__open" type="button" data-product="${p.id}" tabindex="-1" aria-hidden="true">${pic(p, p.name)}</button>
           ${p.badge ? `<span class="product__badge${p.badgeDark ? ' product__badge--dark' : ''}">${esc(p.badge)}</span>` : ''}
           ${favBtn(p)}
         </div>
@@ -315,7 +320,7 @@
           <h3 class="product__name"><button type="button" data-product="${p.id}">${esc(p.name)}</button></h3>
           <p class="product__meta">${esc(sizesText(p))}</p>
           <div class="product__foot">
-            <span class="price">${PRICE}</span>
+            <span class="price">${priceOf(p)}</span>
             <button class="consult" type="button" data-consult="${p.id}" aria-label="Consultar por ${esc(p.name)}">${icon('wa', 16)}Consultar</button>
           </div>
         </div>
@@ -368,7 +373,7 @@
     return `
       <div class="split">
         <div class="look-media">
-          ${ph(L.tint, 'percha', 'Foto del look completo', 'ph--arch')}
+          ${pic(L, 'Foto del look completo', 'ph--arch')}
           ${L.items.map((it, n) => `<button class="hotspot" type="button" style="left:${it.x}%;top:${it.y}%" data-product="${it.id}" data-spot="${it.id}" aria-label="${n + 1}. ${esc(productById.get(it.id).name)}"><span>${n + 1}</span></button>`).join('')}
         </div>
         <div class="stack" style="gap:22px">
@@ -379,8 +384,8 @@
             ${items.map((p, n) => `
             <div class="look-item" data-spot="${p.id}">
               <span class="look-item__num" aria-hidden="true">${n + 1}</span>
-              ${ph(p.tint, p.icon)}
-              <div class="look-item__info"><p>${esc(p.name)}</p><p>${PRICE} · ${esc(sizesText(p))}</p></div>
+              ${pic({ ...p, alt: '' })}
+              <div class="look-item__info"><p>${esc(p.name)}</p><p>${priceOf(p)} · ${esc(sizesText(p))}</p></div>
               ${favBtn(p, 'fav-btn--inline')}
               <button class="text-btn" type="button" data-product="${p.id}" aria-label="Ver ${esc(p.name)}">Ver</button>
             </div>`).join('')}
@@ -411,7 +416,7 @@
             <button class="btn btn--ghost" type="button" data-proto="wa">Escribinos</button>
           </div>
         </div>
-        ${ph('#E6E0D8', 'pin', 'Mapa o foto de la fachada', 'map-slot')}
+        <img class="map-slot" src="assets/img/vereda.jpg" alt="Frente de Las Castillo, con la pérgola de madera y las mesas en la vereda" loading="lazy">
       </div>`;
   }
 
@@ -516,7 +521,7 @@
         <div class="weeks">
           ${D.looks.map((L, i) => `
           <button class="week-card" type="button" data-look="${i}" aria-current="${i === state.look}">
-            ${ph(L.tint, 'percha')}
+            ${pic({ ...L, alt: '' })}
             <small>${esc(L.week.toUpperCase())}</small>
             <strong>${esc(L.title)} <em>${esc(L.titleEm)}</em></strong>
           </button>`).join('')}

@@ -34,9 +34,37 @@ index.html        Estructura fija: barra de anuncio, encabezado, pie y ventanas
 css/styles.css    Estilos y variables de diseño (colores, tipografías, radios)
 js/data.js        Contenido: productos, looks, novedades, carta del café y datos del local
 js/app.js         Rutas, vistas e interacciones
-assets/img/       Fotos del local
+assets/img/       Fotos del local y del café
+  productos/      Fotos de las prendas (cuadradas a 4:5)
+  looks/          Fotos de los looks de la semana
+  novedades/      Fotos que solo usan las novedades
 ```
+
+## Qué es real y qué es de muestra
+
+**Real**, de la tienda de WhatsApp de Las Castillo: las seis primeras prendas del catálogo, con su foto y su precio. Son la camisa militar, la camisa broderie, el vestido mangas estampado, la campera de encaje, la musculosa y el jean. También son reales las fotos del local y del café, y la carta del Coffee Club.
+
+**De muestra**, para presentar la propuesta: las otras 14 prendas, las fotos de los tres looks y la de los croissants de las novedades. En `js/data.js` esas prendas llevan `example: true`. Sus precios son de referencia, en el mismo rango que los reales. Las fechas de las novedades también son de ejemplo. Las fotos son de [Unsplash](https://unsplash.com/license), que permite usarlas gratis y sin atribución:
+
+| Archivo | Foto original |
+| --- | --- |
+| `productos/blusa-bordada.jpg` | `images.unsplash.com/photo-1564257631407-4deb1f99d992` |
+| `productos/camisa-estampada.jpg` | `images.unsplash.com/photo-1520006403909-838d6b92c22e` |
+| `productos/remera-basica.jpg` | `images.unsplash.com/photo-1523381210434-271e8be1f52b` |
+| `productos/camisa-blanca.jpg` | `images.unsplash.com/photo-1603252109303-2751441dd157` |
+| `productos/poncho-tejido.jpg` | `images.unsplash.com/photo-1434389677669-e08b4cac3105` |
+| `productos/campera-bomber.jpg` | `images.unsplash.com/photo-1591047139829-d91aecb6caea` |
+| `productos/pantalon-cargo.jpg` | `images.unsplash.com/photo-1594633312681-425c7b97ccd1` |
+| `productos/vestido-largo.jpg` | `images.unsplash.com/photo-1605763240000-7e93b172d754` |
+| `productos/vestido-floral.jpg`, `looks/flores-rosas.jpg` | `images.unsplash.com/photo-1581044777550-4cfa60707c03` |
+| `productos/vestido-tejido.jpg`, `productos/cartera-croco.jpg`, `looks/tejido-crudo.jpg` | `images.unsplash.com/photo-1594633313593-bab3825d0caf` |
+| `productos/cardigan-tejido.jpg`, `looks/jean-tejido.jpg` | `images.unsplash.com/photo-1516762689617-e1cffcef479d` |
+| `productos/collar-perla.jpg` | `images.unsplash.com/photo-1611085583191-a3b181a88401` |
+| `productos/aros-argolla.jpg` | `images.unsplash.com/photo-1617038220319-276d3cfab638` |
+| `novedades/croissants.jpg` | `images.unsplash.com/photo-1530610476181-d83430b64dcd` |
+
+Para cambiar una prenda de muestra por una real, reemplazá su foto en `assets/img/productos/` y actualizá su nombre, precio, talles y descripción en `js/data.js`. Después sacale el `example: true`.
 
 ## Para completar
 
-Todo lo que aparece entre `[corchetes]` es un dato que falta: precios de la ropa, dirección, horarios, número de WhatsApp y fechas de las novedades. La carta del café ya tiene los productos y precios reales del Coffee Club. Está todo en `js/data.js`. Los recuadros de color con un dibujo marcan dónde van las fotos de las prendas y de los looks.
+Todo lo que aparece entre `[corchetes]` es un dato que falta: la dirección, los horarios del local y del café y el número de WhatsApp. Está en `js/data.js`. A las seis prendas reales les faltan los talles: por ahora dicen «Consultá talles», salvo el jean, que va del 38 al 50.

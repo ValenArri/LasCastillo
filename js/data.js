@@ -19,141 +19,200 @@ window.LC = {
 
   categories: [
     { id: 'todo', label: 'Todo' },
-    { id: 'remeras', label: 'Remeras' },
-    { id: 'blusas', label: 'Blusas y camisas' },
-    { id: 'pantalones', label: 'Pantalones' },
+    { id: 'blusas', label: 'Camisas y blusas' },
+    { id: 'remeras', label: 'Remeras y musculosas' },
     { id: 'vestidos', label: 'Vestidos' },
+    { id: 'pantalones', label: 'Pantalones' },
+    { id: 'camperas', label: 'Camperas y abrigos' },
     { id: 'accesorios', label: 'Accesorios' }
   ],
 
   colors: [
-    { id: 'coral', label: 'Coral', hex: '#E3876A' },
+    { id: 'blanco', label: 'Blanco y crudo', hex: '#FFFFFF' },
     { id: 'mostaza', label: 'Mostaza', hex: '#D6A23E' },
-    { id: 'rosa', label: 'Rosa', hex: '#E89AB6' },
-    { id: 'verde', label: 'Verde', hex: '#8AA578' },
-    { id: 'celeste', label: 'Celeste', hex: '#93BDD3' },
-    { id: 'blanco', label: 'Blanco', hex: '#FFFFFF' },
-    { id: 'negro', label: 'Negro', hex: '#1F1C1A' }
+    { id: 'terracota', label: 'Terracota', hex: '#B65A40' },
+    { id: 'rosa', label: 'Rosa', hex: '#E3A9AE' },
+    { id: 'verde', label: 'Verde', hex: '#7D8A5E' },
+    { id: 'marron', label: 'Marrón', hex: '#7A5238' },
+    { id: 'celeste', label: 'Celeste', hex: '#A9C3D6' },
+    { id: 'gris', label: 'Gris', hex: '#A9A6A0' },
+    { id: 'negro', label: 'Negro', hex: '#1F1C1A' },
+    { id: 'dorado', label: 'Dorado', hex: '#C9A15A' }
   ],
 
+  /* Prendas.
+     Las seis primeras son reales: fotos y precios de la tienda de WhatsApp de Las Castillo.
+     Las que llevan example: true son de muestra para la propuesta: fotos de Unsplash
+     (licencia libre) y precios de referencia. Se reemplazan por prendas reales.
+     Sin sizes (lista vacía) se muestra sizesLabel y la consulta va sin talle. */
   products: [
     {
-      id: 'remera-estampada', name: 'Remera estampada', cat: 'remeras', icon: 'remera',
-      colors: ['coral'], sizes: ['S', 'M', 'L'], tint: '#F0D5C7',
+      id: 'camisa-militar', name: 'Camisa militar', cat: 'blusas',
+      image: 'assets/img/productos/camisa-militar.jpg', tint: '#C1B7A9',
+      colors: ['verde', 'marron'], sizes: [], sizesLabel: 'Consultá talles', price: 35000,
       badge: 'Nuevo', isNew: true, order: 1,
-      desc: 'Algodón suave con estampa colorida. Queda linda sola o con un pantalón blanco.'
+      desc: 'Estampa camuflada, cuello camisa y botones. Viene en verde y en marrón.'
     },
     {
-      id: 'blusa-bordada', name: 'Blusa bordada', cat: 'blusas', icon: 'camisa',
-      colors: ['blanco'], sizes: ['Único'], sizesLabel: 'Talle único', tint: '#ECE6DC',
+      id: 'camisa-broderie', name: 'Camisa broderie', cat: 'blusas',
+      image: 'assets/img/productos/camisa-broderie.jpg', tint: '#C4B8AB',
+      colors: ['mostaza'], sizes: [], sizesLabel: 'Consultá talles', price: 35000,
       badge: 'Nuevo', isNew: true, order: 2,
-      desc: 'Blanca, liviana y con encaje. Para el día a día o para una salida.'
+      desc: 'Broderie calado en tono mostaza, sin mangas, con volados en los hombros y cuello camisa.'
     },
     {
-      id: 'pantalon-rayado', name: 'Pantalón rayado', cat: 'pantalones', icon: 'pantalon',
-      colors: ['negro', 'blanco'], sizes: ['36', '38', '40', '42', '44'], sizesLabel: '36 al 44', tint: '#DEDAD4',
-      badge: 'Últimas unidades', badgeDark: true, order: 3,
-      desc: 'Rayas clásicas en blanco y negro, tiro alto y calce cómodo.'
+      id: 'vestido-mangas-estampado', name: 'Vestido mangas estampado', cat: 'vestidos',
+      image: 'assets/img/productos/vestido-mangas-estampado.jpg', tint: '#B3AFB1',
+      colors: ['terracota', 'negro'], sizes: [], sizesLabel: 'Consultá talles', price: 35000,
+      badge: 'Nuevo', isNew: true, order: 3,
+      desc: 'Suelto, con mangas cortas y estampa paisley. Viene en terracota y en negro.'
     },
     {
-      id: 'wide-leg-blanco', name: 'Pantalón wide leg blanco', cat: 'pantalones', icon: 'pantalon',
-      colors: ['blanco'], sizes: ['36', '38', '40', '42', '44'], sizesLabel: '36 al 44', tint: '#F2E5C9',
-      order: 4,
-      desc: 'Pierna ancha y caída fluida. La base de muchos looks de la temporada.'
+      id: 'campera-encaje', name: 'Campera de encaje', cat: 'camperas',
+      image: 'assets/img/productos/campera-encaje.jpg', tint: '#BFBAB9',
+      colors: ['blanco'], sizes: [], sizesLabel: 'Consultá talles', price: 50000,
+      badge: 'Nuevo', isNew: true, order: 4,
+      desc: 'Encaje blanco con cierre, cuello alto y puños elastizados. Liviana, para las noches de verano.'
     },
     {
-      id: 'collar-cuentas', name: 'Collar de cuentas', cat: 'accesorios', icon: 'collar',
-      colors: ['rosa', 'coral'], sizes: ['Único'], sizesLabel: 'Fucsia · coral · naranja', tint: '#F3D3DF',
-      order: 5,
-      desc: 'Cuentas en fucsia, coral y naranja para sumarle color a cualquier look.'
+      id: 'musculosa', name: 'Musculosa', cat: 'remeras',
+      image: 'assets/img/productos/musculosa.jpg', tint: '#C4B8AA',
+      colors: ['gris', 'celeste'], sizes: [], sizesLabel: 'Consultá talles', price: 30000,
+      badge: 'Nuevo', isNew: true, order: 5,
+      desc: 'Cuello fruncido con elástico. Viene lisa y a rayas finas, en tonos claros.'
     },
     {
-      id: 'camisa-cuadros', name: 'Camisa a cuadros', cat: 'blusas', icon: 'camisa',
-      colors: ['celeste'], sizes: ['S', 'M', 'L', 'XL'], tint: '#DCE3E9',
-      order: 6,
-      desc: 'Cuadros en celeste y blanco. Abierta sobre una remera o anudada a la cintura.'
+      id: 'jean', name: 'Jean', cat: 'pantalones',
+      image: 'assets/img/productos/jean.jpg', tint: '#CCC6BF',
+      colors: ['celeste'], sizes: ['38', '40', '42', '44', '46', '48', '50'], sizesLabel: '38 al 50', price: 35000,
+      badge: 'Nuevo', isNew: true, order: 6,
+      desc: 'Pierna ancha, en dos lavados. Talles del 38 al 50.'
     },
     {
-      id: 'vestido-estampado', name: 'Vestido estampado', cat: 'vestidos', icon: 'vestido',
-      colors: ['mostaza'], sizes: ['S', 'M', 'L'], tint: '#F2DCC0',
-      badge: 'Nuevo', isNew: true, order: 7,
-      desc: 'Estampa en tonos cálidos y largo midi. Fresco para los días de calor.'
+      id: 'blusa-bordada', name: 'Blusa bordada', cat: 'blusas', example: true,
+      image: 'assets/img/productos/blusa-bordada.jpg', tint: '#C8C5BF',
+      colors: ['blanco'], sizes: ['S', 'M', 'L'], price: 32000, order: 7,
+      desc: 'Blanca, con flores bordadas y botones. Se puede anudar a la cintura.'
     },
     {
-      id: 'pulseras-tejidas', name: 'Pulseras tejidas', cat: 'accesorios', icon: 'pulsera',
-      colors: ['verde', 'coral'], sizes: ['Único'], sizesLabel: 'Set de 3', tint: '#E6DDD2',
-      order: 8,
-      desc: 'Set de tres pulseras tejidas a mano, para usar juntas o separadas.'
+      id: 'vestido-tejido', name: 'Vestido tejido', cat: 'vestidos', example: true,
+      image: 'assets/img/productos/vestido-tejido.jpg', tint: '#E0D6CC',
+      colors: ['blanco'], sizes: ['S', 'M', 'L'], price: 44000, order: 8,
+      desc: 'Tejido calado en crudo, sin mangas y al cuerpo.'
     },
     {
-      id: 'remera-basica-verde', name: 'Remera básica', cat: 'remeras', icon: 'remera',
-      colors: ['verde'], sizes: ['S', 'M', 'L', 'XL'], tint: '#DDE5D3',
-      order: 9,
-      desc: 'Lisa, en verde suave. La que combina con todo.'
+      id: 'campera-bomber', name: 'Campera bomber', cat: 'camperas', example: true,
+      image: 'assets/img/productos/campera-bomber.jpg', tint: '#D9C8C0',
+      colors: ['terracota'], sizes: ['S', 'M', 'L'], price: 48000, order: 9,
+      desc: 'Liviana, en terracota, con cierre y puños elastizados.'
     },
     {
-      id: 'vestido-lino', name: 'Vestido de lino', cat: 'vestidos', icon: 'vestido',
-      colors: ['celeste'], sizes: ['S', 'M', 'L'], tint: '#DCE6EC',
-      badge: 'Nuevo', isNew: true, order: 10,
-      desc: 'Lino celeste con breteles finos. Liviano y fácil de llevar.'
+      id: 'aros-argolla', name: 'Aros argolla', cat: 'accesorios', example: true,
+      image: 'assets/img/productos/aros-argolla.jpg', tint: '#BDB9B4',
+      colors: ['dorado'], sizes: [], sizesLabel: 'Dorados', price: 12000, order: 10,
+      desc: 'Argollas doradas con textura trenzada. Para todos los días.'
     },
     {
-      id: 'camisa-gasa', name: 'Camisa de gasa', cat: 'blusas', icon: 'camisa',
-      colors: ['rosa'], sizes: ['S', 'M', 'L'], tint: '#F3DCE4',
-      order: 11,
-      desc: 'Gasa rosa, semitransparente y con mangas amplias.'
+      id: 'vestido-largo', name: 'Vestido largo bordado', cat: 'vestidos', example: true,
+      image: 'assets/img/productos/vestido-largo.jpg', tint: '#ECDCCA',
+      colors: ['mostaza'], sizes: ['S', 'M', 'L'], price: 45000, order: 11,
+      desc: 'Mostaza, con flores bordadas en rosa y largo hasta los tobillos.'
     },
     {
-      id: 'cartera-crema', name: 'Cartera crema', cat: 'accesorios', icon: 'cartera',
-      colors: ['blanco'], sizes: ['Único'], sizesLabel: 'Talle único', tint: '#EFE7DA',
-      order: 12,
-      desc: 'Cartera chica en tono crema con cierre dorado.'
+      id: 'camisa-estampada', name: 'Camisa estampada', cat: 'blusas', example: true,
+      image: 'assets/img/productos/camisa-estampada.jpg', tint: '#BFAFA3',
+      colors: ['terracota', 'negro'], sizes: ['S', 'M', 'L'], price: 33000, order: 12,
+      desc: 'Estampas en terracota, crema y negro, en una tela liviana y fluida.'
+    },
+    {
+      id: 'poncho-tejido', name: 'Poncho tejido', cat: 'camperas', example: true,
+      image: 'assets/img/productos/poncho-tejido.jpg', tint: '#E3DFD8',
+      colors: ['blanco'], sizes: [], sizesLabel: 'Talle único', price: 38000,
+      badge: 'Últimas unidades', badgeDark: true, order: 13,
+      desc: 'Tejido calado en crudo, con escote en V y flecos.'
+    },
+    {
+      id: 'cartera-croco', name: 'Cartera croco', cat: 'accesorios', example: true,
+      image: 'assets/img/productos/cartera-croco.jpg', tint: '#D6C9BF',
+      colors: ['marron'], sizes: [], sizesLabel: 'Con correa larga', price: 39000, order: 14,
+      desc: 'Marrón, con textura croco, tapa con cierre metálico y correa larga.'
+    },
+    {
+      id: 'remera-basica', name: 'Remera básica', cat: 'remeras', example: true,
+      image: 'assets/img/productos/remera-basica.jpg', tint: '#B8B9B2',
+      colors: ['verde'], sizes: ['S', 'M', 'L', 'XL'], price: 18000, order: 15,
+      desc: 'Lisa, en verde grisáceo. La que combina con todo.'
+    },
+    {
+      id: 'vestido-floral', name: 'Vestido floral', cat: 'vestidos', example: true,
+      image: 'assets/img/productos/vestido-floral.jpg', tint: '#C8BAB4',
+      colors: ['rosa'], sizes: ['S', 'M', 'L'], price: 42000, order: 16,
+      desc: 'Rosa con lunares, hombros descubiertos y mangas abullonadas con volados.'
+    },
+    {
+      id: 'pantalon-cargo', name: 'Pantalón cargo', cat: 'pantalones', example: true,
+      image: 'assets/img/productos/pantalon-cargo.jpg', tint: '#EFE6E1',
+      colors: ['rosa'], sizes: ['36', '38', '40', '42', '44'], sizesLabel: '36 al 44', price: 36000, order: 17,
+      desc: 'Rosa viejo, tiro alto, bolsillos al frente y puños en los tobillos.'
+    },
+    {
+      id: 'camisa-blanca', name: 'Camisa blanca', cat: 'blusas', example: true,
+      image: 'assets/img/productos/camisa-blanca.jpg', tint: '#E0D3C3',
+      colors: ['blanco'], sizes: ['S', 'M', 'L', 'XL'], price: 34000, order: 18,
+      desc: 'Clásica, con cuello y puños. Abierta sobre una musculosa o cerrada con un jean.'
+    },
+    {
+      id: 'cardigan-tejido', name: 'Cárdigan tejido', cat: 'camperas', example: true,
+      image: 'assets/img/productos/cardigan-tejido.jpg', tint: '#EBE8E4',
+      colors: ['blanco'], sizes: [], sizesLabel: 'Talle único', price: 40000, order: 19,
+      desc: 'Tejido acanalado en crudo, con pintitas de color. Abrigo liviano para las noches frescas.'
+    },
+    {
+      id: 'collar-perla', name: 'Collar con perla', cat: 'accesorios', example: true,
+      image: 'assets/img/productos/collar-perla.jpg', tint: '#D6C9BE',
+      colors: ['dorado'], sizes: [], sizesLabel: 'Cadena dorada', price: 15000, order: 20,
+      desc: 'Cadena fina dorada con una perla. Para usar solo o con otros collares.'
     }
   ],
 
-  /* Look semanal: x / y son la posición del punto sobre la foto (en %). */
+  /* Look semanal: x / y son la posición del punto sobre la foto (en %).
+     Las fotos de los looks son de Unsplash, de muestra para la propuesta. */
   looks: [
     {
-      id: 'look-blanco', week: 'Esta semana', tint: '#E2D7CA',
-      title: 'Blanco total,', titleEm: 'con un toque de color',
-      text: 'Remera estampada, wide leg blanco y collar de cuentas. Llevate el look completo o la prenda que más te guste.',
+      id: 'look-tejido', week: 'Esta semana', tint: '#E0D6CC',
+      image: 'assets/img/looks/tejido-crudo.jpg', alt: 'Vestido tejido en crudo con una cartera croco marrón',
+      title: 'Tejido crudo,', titleEm: 'con cartera croco',
+      text: 'Vestido tejido en crudo y cartera croco marrón. Llevate el look completo o la prenda que más te guste.',
       items: [
-        { id: 'collar-cuentas', x: 50, y: 22 },
-        { id: 'remera-estampada', x: 36, y: 38 },
-        { id: 'wide-leg-blanco', x: 56, y: 70 }
+        { id: 'vestido-tejido', x: 38, y: 24 },
+        { id: 'cartera-croco', x: 56, y: 62 }
       ]
     },
     {
-      id: 'look-rayas', week: 'Semana pasada', tint: '#DEDAD4',
-      title: 'Rayas clásicas,', titleEm: 'pulseras de color',
-      text: 'Blusa bordada con pantalón rayado. Las pulseras tejidas le dan el toque de color.',
+      id: 'look-jean', week: 'Semana pasada', tint: '#E3E1DD',
+      image: 'assets/img/looks/jean-tejido.jpg', alt: 'Jean, cárdigan tejido en crudo y botitas sobre una sábana blanca',
+      title: 'Jean y tejido,', titleEm: 'para las noches frescas',
+      text: 'Jean de pierna ancha con un cárdigan tejido en crudo. Abrigado, sin pasar calor.',
       items: [
-        { id: 'blusa-bordada', x: 46, y: 32 },
-        { id: 'pulseras-tejidas', x: 26, y: 52 },
-        { id: 'pantalon-rayado', x: 54, y: 72 }
+        { id: 'cardigan-tejido', x: 70, y: 24 },
+        { id: 'jean', x: 30, y: 30 }
       ]
     },
     {
-      id: 'look-vestido', week: 'Hace dos semanas', tint: '#F2DCC0',
-      title: 'Estampado', titleEm: 'para el fin de semana',
-      text: 'Vestido estampado en tonos cálidos y una cartera crema. Simple, cómodo y listo para merendar en el café.',
+      id: 'look-flores', week: 'Hace dos semanas', tint: '#C9BEB9',
+      image: 'assets/img/looks/flores-rosas.jpg', alt: 'Vestido rosa con volados y aros argolla, en un campo',
+      title: 'Flores rosas', titleEm: 'para el fin de semana',
+      text: 'Vestido floral con hombros descubiertos y aros argolla. Para un fin de semana al aire libre.',
       items: [
-        { id: 'vestido-estampado', x: 36, y: 66 },
-        { id: 'cartera-crema', x: 72, y: 44 }
+        { id: 'aros-argolla', x: 60, y: 30 },
+        { id: 'vestido-floral', x: 44, y: 72 }
       ]
     }
   ],
 
   news: [
     {
-      id: 'blusas-bordadas', tag: 'Ingresos', date: '[fecha]', tint: '#ECE6DC', icon: 'camisa',
-      title: 'Llegaron las blusas bordadas',
-      excerpt: 'Blancas, livianas y con encaje. Ya están en el catálogo.',
-      body: ['Llegaron las blusas bordadas que tanto nos pidieron: blancas, livianas y con detalles de encaje.', 'Son talle único y combinan con todo, desde un wide leg hasta un jean. Pasá a probártelas.'],
-      cta: { label: 'Ver blusas y camisas', href: '#/catalogo?cat=blusas' }
-    },
-    {
-      id: 'mesitas', tag: 'En el local', date: '[fecha]', image: 'assets/img/vereda.jpg',
+      id: 'mesitas', tag: 'En el local', date: '12 dic', image: 'assets/img/vereda.jpg',
       alt: 'Vereda de Las Castillo con pérgola de madera y mesas al aire libre',
       title: 'Ya están las mesitas al aire libre',
       excerpt: 'Renovamos la vereda: pérgola de madera, luces y mesas para quedarse un rato más.',
@@ -161,33 +220,44 @@ window.LC = {
       cta: { label: 'Ver la carta del café', href: '#/cafe' }
     },
     {
-      id: 'looks-y-cafe', tag: 'Café', date: '[fecha]', image: 'assets/img/cafe-mesa.jpg',
-      alt: 'Mesa de mármol con cafés, tarta de limón y tostada con palta',
-      title: 'Looks y café',
-      excerpt: 'Pasá a probarte y quedate a merendar en nuestras mesas de mármol.',
-      body: ['En Las Castillo la ropa y el café van juntos: pasá a probarte y quedate a merendar en nuestras mesas de mármol.', 'Café, pastelería, tostados y almuerzos en Las Castillo Coffee Club.'],
-      cta: { label: 'Reservá tu mesa', href: '#/cafe#reservar' }
+      id: 'jeans', tag: 'Ingresos', date: '11 dic', image: 'assets/img/productos/jean.jpg',
+      alt: 'Dos jeans de pierna ancha en distintos lavados',
+      title: 'Jeans del 38 al 50',
+      excerpt: 'Llegaron los jeans de pierna ancha, en dos lavados.',
+      body: ['Llegaron los jeans de pierna ancha, en dos lavados: uno más gastado y otro bien clarito.', 'Hay talles del 38 al 50. Pasá a probártelos o consultanos por WhatsApp.'],
+      cta: { label: 'Ver el jean', href: '#/catalogo?cat=pantalones' }
     },
     {
-      id: 'nuevo-look', tag: 'Looks', date: '[fecha]', tint: '#E2D7CA', icon: 'remera',
+      id: 'nuevo-look', tag: 'Looks', date: '9 dic', image: 'assets/img/looks/tejido-crudo.jpg',
+      alt: 'Vestido tejido en crudo con una cartera croco marrón',
       title: 'Nuevo look de la semana',
-      excerpt: 'Blanco total con un toque de color. Mirá cómo combinarlo.',
-      body: ['Esta semana elegimos un look en blanco total con un toque de color: remera estampada, wide leg blanco y collar de cuentas.', 'Podés llevarte el look completo o la prenda que más te guste.'],
+      excerpt: 'Tejido crudo con cartera croco. Mirá cómo combinarlo.',
+      body: ['Esta semana elegimos un vestido tejido en crudo con una cartera croco marrón.', 'Podés llevarte el look completo o la prenda que más te guste.'],
       cta: { label: 'Ver el look', href: '#/look' }
     },
     {
-      id: 'accesorios', tag: 'Ingresos', date: '[fecha]', tint: '#F3D3DF', icon: 'collar',
-      title: 'Accesorios de colores',
-      excerpt: 'Collares de cuentas y pulseras tejidas para sumarle color a cualquier look.',
-      body: ['Sumamos collares de cuentas y pulseras tejidas en fucsia, coral, naranja y verde.', 'Son ideales para darle color a un look neutro.'],
-      cta: { label: 'Ver accesorios', href: '#/catalogo?cat=accesorios' }
+      id: 'broderie', tag: 'Ingresos', date: '6 dic', image: 'assets/img/productos/camisa-broderie.jpg',
+      alt: 'Dos camisas broderie en tono mostaza colgadas en percheros de madera',
+      title: 'Llegaron las camisas broderie',
+      excerpt: 'Broderie calado en mostaza, con volados en los hombros.',
+      body: ['Llegaron las camisas broderie en tono mostaza: sin mangas, con volados en los hombros y cuello camisa.', 'Quedan lindas con un jean o con un pantalón claro.'],
+      cta: { label: 'Ver camisas y blusas', href: '#/catalogo?cat=blusas' }
     },
     {
-      id: 'nuevo-coffee-club', tag: 'Café', date: '[fecha]', tint: '#F2E5C9', icon: 'taza',
+      id: 'nuevo-coffee-club', tag: 'Café', date: '3 dic', image: 'assets/img/novedades/croissants.jpg',
+      alt: 'Bandeja de croissants recién horneados',
       title: 'Lo nuevo del Coffee Club',
       excerpt: 'Nuevos sabores, nuevos favoritos: almuerzos, croissants, roll de canela, chipá y el café pink Barbie.',
       body: ['Sumamos almuerzos a la carta: solomillo a la criolla, chow mien de carne, pastel de papas, pollo al verdeo y wrap de bondiola, con puré o papas rústicas.', 'Y en el bakery: croissant clásico y de jamón y queso, roll de canela, chipá y el café pink Barbie.'],
       cta: { label: 'Ver la carta', href: '#/cafe#carta' }
+    },
+    {
+      id: 'accesorios', tag: 'Ingresos', date: '28 nov', image: 'assets/img/productos/aros-argolla.jpg',
+      alt: 'Aros argolla dorados apoyados junto a un caracol',
+      title: 'Accesorios dorados',
+      excerpt: 'Argollas trenzadas, collares con perla y carteras para completar el look.',
+      body: ['Sumamos accesorios dorados: argollas trenzadas y collares de cadena fina con perla.', 'Y una cartera croco marrón que combina con todo.'],
+      cta: { label: 'Ver accesorios', href: '#/catalogo?cat=accesorios' }
     }
   ],
 
