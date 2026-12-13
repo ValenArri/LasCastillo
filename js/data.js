@@ -7,14 +7,17 @@ window.LC = {
   store: {
     name: 'Las Castillo',
     tagline: 'Looks y café en Don Torcuato',
-    address: '[Dirección], Don Torcuato',
-    hours: '[Días y horarios de atención]',
+    address: 'Buenos Aires 1491, Don Torcuato',
+    mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Buenos+Aires+1491%2C+Don+Torcuato%2C+Buenos+Aires%2C+Argentina',
+    hours: 'Lunes a sábado de 9 a 19 h · Domingos cerrado',
     cafeHours: '[Días y horarios del café]',
     instagram: '@lascastillo.oficial',
     instagramUrl: 'https://www.instagram.com/lascastillo.oficial/',
     cafeInstagram: '@lascastillocoffeeclub',
     cafeInstagramUrl: 'https://www.instagram.com/lascastillocoffeeclub/',
-    whatsapp: '[WhatsApp]'
+    whatsapp: '+54 9 11 7600-8972',
+    /* Número para los enlaces wa.me: sin +, espacios ni guiones */
+    whatsappNumber: '5491176008972'
   },
 
   categories: [

@@ -103,7 +103,10 @@
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => t.classList.remove('is-visible'), 3800);
   }
-  const waToast = (msg) => toast(`Prototipo: se abriría WhatsApp con «${msg}»`);
+  /* WhatsApp de la tienda: abre el chat con el mensaje ya escrito */
+  const waUrl = (msg) => `https://wa.me/${D.store.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+  const openWa = (msg) => window.open(waUrl(msg), '_blank', 'noopener');
+  const WA_HELLO = 'Hola! Les escribo desde la página de Las Castillo.';
 
   /* ---------- Favoritos ---------- */
 
@@ -275,7 +278,7 @@
       toast('Elegí un talle para consultar');
       return;
     }
-    waToast(`Hola! Quiero consultar por ${p.name}${needsSize ? ` en talle ${state.modalSize}` : ''}`);
+    openWa(`Hola! Quiero consultar por ${p.name}${needsSize ? ` en talle ${state.modalSize}` : ''} (${priceOf(p)}).`);
   }
 
   /* ---------- Búsqueda ---------- */
@@ -408,12 +411,12 @@
           <div class="info-list">
             <div>${icon('pin')}<span>${esc(s.address)}</span></div>
             <div>${icon('clock')}<span>${esc(s.hours)}</span></div>
-            <div>${icon('ig')}<a href="${IG_URL}" target="_blank" rel="noopener">${esc(s.instagram)}</a></div>
-            <div>${icon('wa')}<span>${esc(s.whatsapp)}</span></div>
+            <div>${icon('ig')}<span><a href="${IG_URL}" target="_blank" rel="noopener">${esc(s.instagram)}</a> · el stock está en las historias</span></div>
+            <div>${icon('wa')}<a href="${waUrl(WA_HELLO)}" target="_blank" rel="noopener">${esc(s.whatsapp)}</a></div>
           </div>
           <div class="row">
-            <button class="btn" type="button" data-proto="maps">Cómo llegar</button>
-            <button class="btn btn--ghost" type="button" data-proto="wa">Escribinos</button>
+            <a class="btn" href="${s.mapsUrl}" target="_blank" rel="noopener">Cómo llegar</a>
+            <a class="btn btn--ghost" href="${waUrl(WA_HELLO)}" target="_blank" rel="noopener">Escribinos</a>
           </div>
         </div>
         <img class="map-slot" src="assets/img/vereda.jpg" alt="Frente de Las Castillo, con la pérgola de madera y las mesas en la vereda" loading="lazy">
@@ -691,7 +694,7 @@
             <li>
               <span class="steps__n">2</span>
               <h3 class="h3">Consultanos</h3>
-              <p>Escribinos por WhatsApp con tus favoritos y te confirmamos talles y stock.</p>
+              <p>Escribinos por WhatsApp con tus favoritos y te confirmamos talles y stock. Si no te respondimos, mandá un ❤️ y tu mensaje vuelve a aparecer arriba.</p>
               <button class="link-arrow" type="button" data-action="open-favs">Ver mis favoritos${icon('arrow', 16)}</button>
             </li>
             <li>
@@ -831,7 +834,7 @@
     if ((el = hit('[data-look]'))) { state.look = Number(el.dataset.look); router(); return; }
     if ((el = hit('[data-consult-look]'))) {
       const L = D.looks[Number(el.dataset.consultLook)];
-      waToast(`Hola! Quiero consultar por el look "${L.title} ${L.titleEm}": ${L.items.map((i) => productById.get(i.id).name).join(', ')}`);
+      openWa(`Hola! Quiero consultar por el look "${L.title} ${L.titleEm}": ${L.items.map((i) => productById.get(i.id).name).join(', ')}.`);
       return;
     }
     if ((el = hit('[data-save-look]'))) {
@@ -858,7 +861,7 @@
 
     if (hit('[data-consult-favs]')) {
       const names = [...state.favs].map((id) => productById.get(id).name);
-      waToast(`Hola! Me interesan: ${names.join(', ')}`);
+      openWa(`Hola! Me interesan estas prendas: ${names.join(', ')}.`);
       return;
     }
     if (hit('[data-clear-favs]')) {
@@ -866,13 +869,6 @@
       storage.set('lc-favs', []);
       syncFavs();
       toast('Vaciaste tus favoritos');
-      return;
-    }
-
-    if ((el = hit('[data-proto]'))) {
-      toast(el.dataset.proto === 'maps'
-        ? 'Prototipo: acá se abriría Google Maps con la dirección del local'
-        : 'Prototipo: acá se abriría WhatsApp para escribirle al local');
       return;
     }
 
@@ -931,6 +927,7 @@
 
   window.addEventListener('hashchange', () => router());
 
+  $$('[data-wa-link]').forEach((a) => { a.href = waUrl(WA_HELLO); });
   syncFavs();
   router(false);
 })();

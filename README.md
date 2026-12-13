@@ -25,7 +25,7 @@ En todas las páginas también se puede:
 
 - Guardar prendas en **favoritos**. Quedan guardadas en el navegador y se ven en el panel del corazón.
 - **Buscar** prendas por nombre, categoría o color.
-- **Consultar por WhatsApp**. En el prototipo solo aparece un aviso con el mensaje que se enviaría.
+- **Consultar por WhatsApp**. Abre el chat de la tienda (+54 9 11 7600-8972) con el mensaje ya escrito: la prenda, el talle elegido y el precio. También funciona con un look completo o con todos los favoritos. El número está en `js/data.js`, en `whatsappNumber`.
 
 ## Estructura
 
@@ -42,7 +42,7 @@ assets/img/       Fotos del local y del café
 
 ## Qué es real y qué es de muestra
 
-**Real**, de la tienda de WhatsApp de Las Castillo: las seis primeras prendas del catálogo, con su foto y su precio. Son la camisa militar, la camisa broderie, el vestido mangas estampado, la campera de encaje, la musculosa y el jean. También son reales las fotos del local y del café, y la carta del Coffee Club.
+**Real**, de la tienda de WhatsApp de Las Castillo: las seis primeras prendas del catálogo, con su foto y su precio. Son la camisa militar, la camisa broderie, el vestido mangas estampado, la campera de encaje, la musculosa y el jean. También son reales las fotos del local y del café, la carta del Coffee Club y los datos del local: dirección, horarios y WhatsApp, sacados del perfil de empresa de WhatsApp.
 
 **De muestra**, para presentar la propuesta: las otras 14 prendas, las fotos de los tres looks y la de los croissants de las novedades. En `js/data.js` esas prendas llevan `example: true`. Sus precios son de referencia, en el mismo rango que los reales. Las fechas de las novedades también son de ejemplo. Las fotos son de [Unsplash](https://unsplash.com/license), que permite usarlas gratis y sin atribución:
 
@@ -67,4 +67,6 @@ Para cambiar una prenda de muestra por una real, reemplazá su foto en `assets/i
 
 ## Para completar
 
-Todo lo que aparece entre `[corchetes]` es un dato que falta: la dirección, los horarios del local y del café y el número de WhatsApp. Está en `js/data.js`. A las seis prendas reales les faltan los talles: por ahora dicen «Consultá talles», salvo el jean, que va del 38 al 50.
+- Los horarios del café: siguen como `[Días y horarios del café]` en `js/data.js`.
+- Los talles de las seis prendas reales: por ahora dicen «Consultá talles», salvo el jean, que va del 38 al 50.
+- La reserva de mesa todavía no se envía a ningún lado. Para conectarla hace falta saber a qué número de WhatsApp tienen que llegar las reservas del café.
