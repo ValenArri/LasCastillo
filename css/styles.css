@@ -1140,6 +1140,25 @@ main:focus { outline: none; }
   .modal__grid .ph--img { height: auto; aspect-ratio: 4 / 5; max-height: 62vh; }
   .reserve { padding: 24px 20px; }
   .logo { font-size: 18px; letter-spacing: 0.28em; }
+  .site-header__inner { gap: 12px; }
+
+  /* Pie más compacto: las tres columnas de links en una sola fila */
+  .site-footer__inner { padding-top: 36px; padding-bottom: 20px; gap: 26px; }
+  .footer-top { gap: 26px; }
+  .footer-brand { gap: 4px; }
+  .footer-brand span:first-child { font-size: 18px; letter-spacing: 0.3em; }
+  .footer-brand .serif { font-size: 19px; }
+  .footer-cols { width: 100%; justify-content: space-between; gap: 20px 16px; font-size: 14px; }
+  .footer-cols div { gap: 2px; }
+  .footer-cols span { font-size: 11px; letter-spacing: 0.18em; margin-bottom: 4px; }
+  .footer-cols a { padding: 3px 0; white-space: nowrap; }
+  .footer-bottom { padding-top: 14px; font-size: 12px; }
+}
+
+/* Celulares angostos (320-380 px): que el encabezado entre sin correrse de costado */
+@media (max-width: 380px) {
+  .logo { font-size: 16px; letter-spacing: 0.22em; }
+  .header-actions { gap: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
