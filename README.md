@@ -18,14 +18,18 @@ npx serve .
 | `#/novedades` | Novedades con filtro por tema y detalle en ventana |
 | `#/look` | Look semanal con puntos sobre la foto, lista de prendas y looks anteriores |
 | `#/catalogo` | Catálogo de 120 prendas con filtros por categoría y color, orden y ficha de cada prenda. Se muestran de a 24, con un botón «Ver más prendas» |
-| `#/cafe` | Carta del café por secciones y formulario de reserva de mesa |
-| `#/local` | Dirección, horarios, contacto y pasos para comprar |
+| `#/cafe` | Carta del café por secciones y reserva de mesa, que se envía por WhatsApp |
+| `#/local` | Dirección, horarios, contacto, mapa y pasos para comprar |
 
 En todas las páginas también se puede:
 
 - Guardar prendas en **favoritos**. Quedan guardadas en el navegador y se ven en el panel del corazón.
 - **Buscar** prendas por nombre, categoría o color.
-- **Consultar por WhatsApp**. Abre el chat de la tienda (+54 9 11 7600-8972) con el mensaje ya escrito: la prenda, el talle elegido y el precio. También funciona con un look completo o con todos los favoritos. El número está en `js/data.js`, en `whatsappNumber`.
+- **Consultar por WhatsApp**. Abre el chat de la tienda (+54 9 11 7600-8972) con el mensaje ya escrito: la prenda, el talle elegido, el precio y el link de la prenda. También funciona con un look completo o con todos los favoritos. El número está en `js/data.js`, en `whatsappNumber`.
+- **Compartir una prenda**. Cada prenda tiene su propio link, por ejemplo `#/catalogo?prenda=jean`, que abre el catálogo con su ficha. El botón Compartir de la ficha lo manda por las apps del celular, o lo copia en la compu. Las novedades y los looks anteriores también tienen link propio.
+- **Volver con Atrás**. La ficha, una novedad, los favoritos y la búsqueda se cierran con el botón Atrás del celular, sin salir de la página.
+
+En el celular el catálogo se ve de a dos columnas y los filtros van en una fila que se desliza de costado.
 
 ## Estructura
 
@@ -34,7 +38,8 @@ index.html        Estructura fija: barra de anuncio, encabezado, pie y ventanas
 css/styles.css    Estilos y variables de diseño (colores, tipografías, radios)
 js/data.js        Contenido: productos, looks, novedades, carta del café y datos del local
 js/app.js         Rutas, vistas e interacciones
-assets/img/       Fotos del local y del café
+assets/img/       Fotos del local y del café, íconos de la pestaña (icono-*.png)
+                  y la imagen que se ve al compartir el link (compartir.jpg)
   productos/      Fotos de las prendas (cuadradas a 4:5)
   looks/          Fotos de los looks de la semana
   novedades/      Fotos que solo usan las novedades
@@ -165,4 +170,5 @@ Para cambiar una prenda de muestra por una real, reemplazá su foto en `assets/i
 ## Para completar
 
 - Los talles de las seis prendas reales: por ahora dicen «Consultá talles», salvo el jean, que va del 38 al 50.
-- La reserva de mesa todavía no se envía a ningún lado. Para conectarla hace falta saber a qué número de WhatsApp tienen que llegar las reservas del café.
+- El número de WhatsApp de las reservas del café: por ahora es el de la tienda. Se cambia en `js/data.js`, en `cafeWhatsappNumber`.
+- La dirección donde se publique la página. La vista previa al compartir el link necesita direcciones completas: `og:url` y `og:image`, en `index.html`, apuntan a `https://valenarri.github.io/LasCastillo/`. Si se publica en otro lado, hay que cambiarlas.

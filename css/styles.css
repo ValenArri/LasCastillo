@@ -368,7 +368,7 @@ button { font-family: inherit; color: inherit; }
 
 /* ---------- Vistas ---------- */
 
-main { min-height: 60vh; }
+main { min-height: 100vh; }
 main [id] { scroll-margin-top: 84px; }
 main:focus { outline: none; }
 .view { animation: fade .35s ease; }
@@ -701,10 +701,8 @@ main:focus { outline: none; }
   flex-direction: column;
   gap: 12px;
   text-align: left;
-  background: none;
-  border: none;
-  padding: 0;
-  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
 }
 .week-card .ph { width: 100%; aspect-ratio: 4 / 5; border-radius: var(--radius-card); transition: transform .4s; }
 .week-card:hover .ph { transform: translateY(-4px); }
@@ -1074,13 +1072,28 @@ main:focus { outline: none; }
 }
 .toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
 
-.proto-note {
+.form-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-size: 13px;
   color: var(--ink-soft);
   background: var(--bg-alt);
   border-radius: 10px;
   padding: 12px 14px;
   margin: 0;
+}
+.form-note svg { flex-shrink: 0; }
+
+/* Mapa de El local, con el color un poco apagado para que combine con la paleta */
+.map-embed {
+  display: block;
+  width: 100%;
+  height: 420px;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--bg-alt);
+  filter: saturate(.7) sepia(.12);
 }
 
 /* Fotos en lugar de los placeholders: mismo tamaño, sin relleno */
@@ -1089,6 +1102,35 @@ main:focus { outline: none; }
 @media (max-width: 640px) {
   :root { --pad: 20px; }
   .section { padding-top: 64px; padding-bottom: 64px; }
+
+  /* Prendas de a dos columnas, como en las tiendas online */
+  .grid-products { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 12px; }
+  .product { gap: 10px; }
+  .product__name { font-size: 15px; line-height: 1.3; }
+  .product__meta { font-size: 13px; }
+  .product__foot { flex-wrap: wrap; gap: 0 8px; }
+  .product__badge { top: 8px; left: 8px; font-size: 11px; padding: 4px 9px; }
+  .fav-btn { top: 4px; right: 4px; width: 40px; height: 40px; }
+  .price { font-size: 15px; }
+  .consult { font-size: 13px; padding: 6px 0; }
+
+  /* Filtros en una sola fila que se desliza de costado, de borde a borde */
+  .toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .pills,
+  .swatches {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-left: calc(var(--pad) * -1);
+    margin-right: calc(var(--pad) * -1);
+    padding: 2px var(--pad);
+    scrollbar-width: none;
+  }
+  .pills::-webkit-scrollbar,
+  .swatches::-webkit-scrollbar { display: none; }
+  .pill,
+  .swatch { flex-shrink: 0; white-space: nowrap; }
+
+  .map-embed { height: 320px; }
   .modal__body { padding: 28px 22px; }
   .modal__grid .ph { min-height: 260px; }
   .modal__grid .ph--img { height: auto; aspect-ratio: 4 / 5; max-height: 62vh; }

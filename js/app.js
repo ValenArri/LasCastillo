@@ -37,6 +37,7 @@
     clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
+    share: '<path d="M12 14.5V3.5M8 7.5l4-4 4 4"/><path d="M5.5 11.5v7a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-7"/>',
     cash: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5h.01M17.5 14.5h.01"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
     cup: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c-.6.8-.6 1.7 0 2.5M12 3.5c-.6.8-.6 1.7 0 2.5"/>'
@@ -104,9 +105,29 @@
     toastTimer = setTimeout(() => t.classList.remove('is-visible'), 3800);
   }
   /* WhatsApp de la tienda: abre el chat con el mensaje ya escrito */
-  const waUrl = (msg) => `https://wa.me/${D.store.whatsappNumber}?text=${encodeURIComponent(msg)}`;
-  const openWa = (msg) => window.open(waUrl(msg), '_blank', 'noopener');
+  const waUrl = (msg, number = D.store.whatsappNumber) => `https://wa.me/${number}?text=${encodeURIComponent(msg)}`;
+  const openWa = (msg, number) => window.open(waUrl(msg, number), '_blank', 'noopener');
   const WA_HELLO = 'Hola! Les escribo desde la página de Las Castillo.';
+
+  /* Link de una prenda: abre el catálogo con su ficha. Lo usan el botón Compartir y la consulta
+     por WhatsApp, así la tienda ve qué prenda es. Si la página se abre como archivo, no hay link. */
+  const productLink = (id) => `${location.href.split('#')[0]}#/catalogo?prenda=${encodeURIComponent(id)}`;
+  const isOnline = /^https?:$/.test(location.protocol);
+
+  async function shareProduct(id) {
+    const p = productById.get(id);
+    const url = productLink(id);
+    if (navigator.share) {
+      try { await navigator.share({ title: `${p.name} · Las Castillo`, text: `Mirá «${p.name}» en Las Castillo`, url }); } catch (err) { /* la persona canceló */ }
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      toast('Copiamos el link de la prenda: pegalo donde quieras');
+    } catch (err) {
+      window.prompt('Copiá el link de la prenda:', url);
+    }
+  }
 
   /* ---------- Favoritos ---------- */
 
@@ -187,6 +208,7 @@
 
   const OVERLAYS = ['#modal', '#drawer', '#search'];
   let lastFocus = null;
+  let shownOverlay = null; // la ventana abierta, como figura en la dirección: «prenda:jean», «panel:favoritos»
 
   const openOverlayEl = () => OVERLAYS.map((s) => $(s)).find((el) => !el.hidden);
   const focusables = (root) => $$('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])', root)
@@ -210,6 +232,7 @@
     document.body.classList.remove('is-locked');
     if (restoreFocus && lastFocus && document.contains(lastFocus)) lastFocus.focus();
     lastFocus = null;
+    shownOverlay = null;
   }
 
   function openProduct(id) {
@@ -243,8 +266,9 @@
           <div class="row">
             <button class="btn" type="button" data-consult="${p.id}" data-with-size>${icon('wa', 18)}Consultar por WhatsApp</button>
             <button class="btn btn--ghost fav-text" type="button" data-fav="${p.id}" data-fav-text aria-pressed="${state.favs.has(p.id)}">${icon('heart', 18)}Guardar</button>
+            <button class="btn btn--ghost" type="button" data-share="${p.id}">${icon('share', 18)}Compartir</button>
           </div>
-          ${look ? `<a class="link-arrow" style="align-self:flex-start" href="#/look" data-look-link="${lookIdx}">Es parte del look «${esc(`${look.title} ${look.titleEm}`)}»${icon('arrow', 16)}</a>` : ''}
+          ${look ? `<a class="link-arrow" style="align-self:flex-start" href="${lookHash(lookIdx)}">Es parte del look «${esc(`${look.title} ${look.titleEm}`)}»${icon('arrow', 16)}</a>` : ''}
         </div>
       </div>`;
     openOverlay('#modal', '.modal__close');
@@ -278,7 +302,7 @@
       toast('Elegí un talle para consultar');
       return;
     }
-    openWa(`Hola! Quiero consultar por ${p.name}${needsSize ? ` en talle ${state.modalSize}` : ''} (${priceOf(p)}).`);
+    openWa(`Hola! Quiero consultar por ${p.name}${needsSize ? ` en talle ${state.modalSize}` : ''} (${priceOf(p)}).${isOnline ? `\n${productLink(p.id)}` : ''}`);
   }
 
   /* ---------- Búsqueda ---------- */
@@ -482,6 +506,7 @@
             </select>
           </label>
         </div>
+        <h2 class="visually-hidden">Prendas</h2>
         <div class="grid-products" id="cat-grid"></div>
         <div class="cat-more" id="cat-more"></div>
       </section>`;
@@ -525,7 +550,11 @@
       : '';
     /* Con "Ver más", el foco pasa a la primera prenda nueva para seguir recorriendo con teclado */
     if (more) $$('#cat-grid .product__name button')[before]?.focus({ preventScroll: true });
-    history.replaceState(null, '', `#/catalogo${c.cat !== 'todo' ? `?cat=${c.cat}` : ''}`);
+    const open = currentRoute().params;
+    const keep = Object.fromEntries(OVERLAY_KEYS.filter((k) => open.has(k)).map((k) => [k, open.get(k)]));
+    const params = new URLSearchParams(c.cat !== 'todo' ? { cat: c.cat } : {});
+    history.replaceState(history.state, '', buildHash({ path: 'catalogo', params, anchor: '' }, keep));
+    currentBase = buildHash(currentRoute());
   }
 
   function viewLook() {
@@ -537,11 +566,11 @@
         </div>
         <div class="weeks">
           ${D.looks.map((L, i) => `
-          <button class="week-card" type="button" data-look="${i}" aria-current="${i === state.look}">
+          <a class="week-card" href="${lookHash(i)}" aria-current="${i === state.look}">
             ${pic({ ...L, alt: '' })}
             <small>${esc(L.week.toUpperCase())}</small>
             <strong>${esc(L.title)} <em>${esc(L.titleEm)}</em></strong>
-          </button>`).join('')}
+          </a>`).join('')}
         </div>
       </section>`;
   }
@@ -553,6 +582,7 @@
         <div class="pills" role="group" aria-label="Filtrar novedades" style="margin-bottom:32px">
           ${D.newsTags.map((t) => `<button class="pill" type="button" data-news-tag="${t}" aria-pressed="false">${t}</button>`).join('')}
         </div>
+        <h2 class="visually-hidden">Todas las novedades</h2>
         <div class="grid-news" id="news-grid"></div>
       </section>`;
   }
@@ -597,8 +627,8 @@
           </div>
         </fieldset>
         ${field('r-notes', 'Comentarios (opcional)', '<textarea id="r-notes" name="notes" placeholder="Cumpleaños, silla para bebé, etc."></textarea>', true)}
-        <p class="proto-note field--full">Prototipo: la reserva no se envía a ningún lado.</p>
-        <button class="btn field--full" type="submit">Reservar mesa</button>
+        <p class="form-note field--full">${icon('wa', 16)}<span>Al reservar se abre WhatsApp con tu reserva ya escrita: solo tenés que enviarla.</span></p>
+        <button class="btn field--full" type="submit">${icon('wa', 18)}Reservar por WhatsApp</button>
       </form>`;
   }
 
@@ -626,13 +656,29 @@
     const [y, m, d] = f.date.split('-').map(Number);
     const fecha = new Date(y, m - 1, d).toLocaleDateString('es-AR', { weekday: 'long', day: 'numeric', month: 'long' }).replace(',', '');
     const n = state.people;
+    const people = `${n} ${n === 1 ? 'persona' : 'personas'}`;
+    const zone = f.zone === 'vereda' ? 'en la vereda' : 'adentro';
+    const msg = [
+      'Hola! Quiero reservar una mesa en el Coffee Club.',
+      `Nombre: ${f.name.trim()}`,
+      `Día: ${fecha}`,
+      `Horario: ${f.time} h`,
+      `Personas: ${n}`,
+      `Lugar: ${zone}`,
+      `Teléfono: ${f.phone.trim()}`,
+      f.notes.trim() && `Comentarios: ${f.notes.trim()}`
+    ].filter(Boolean).join('\n');
+    const number = D.store.cafeWhatsappNumber || D.store.whatsappNumber;
+    openWa(msg, number);
     $('#reserve-box').innerHTML = `
       <div class="success" id="reserve-success" tabindex="-1">
         <span class="success__icon">${icon('check', 28)}</span>
         <h3 class="h3">¡Listo, ${esc(f.name.trim())}!</h3>
-        <p class="muted" style="margin:0;font-size:17px;line-height:1.6">Te esperamos el <strong>${fecha}</strong> a las <strong>${esc(f.time)}</strong>, mesa para ${n} ${n === 1 ? 'persona' : 'personas'} ${f.zone === 'vereda' ? 'en la vereda' : 'adentro'}. Te vamos a confirmar por WhatsApp.</p>
-        <p class="proto-note">Prototipo: no se envió ninguna reserva.</p>
-        <button class="btn btn--ghost" type="button" data-reserve-again>Hacer otra reserva</button>
+        <p class="muted" style="margin:0;font-size:17px;line-height:1.6">Te abrimos WhatsApp con tu reserva: el <strong>${fecha}</strong> a las <strong>${esc(f.time)}</strong>, mesa para ${people} ${zone}. Mandá el mensaje y te confirmamos por ahí.</p>
+        <div class="row">
+          <a class="btn" href="${waUrl(msg, number)}" target="_blank" rel="noopener">${icon('wa', 18)}Abrir WhatsApp de nuevo</a>
+          <button class="btn btn--ghost" type="button" data-reserve-again>Hacer otra reserva</button>
+        </div>
       </div>`;
     $('#reserve-success').focus();
   }
@@ -657,7 +703,7 @@
           </div>
         </div>
         <div style="justify-self:center;width:100%;max-width:480px">
-          <img src="assets/img/cafe-mesa.jpg" alt="Mesa de mármol con dos cafés con latte art, tarta de limón y tostada con palta y huevo">
+          <img src="assets/img/cafe-tarta.jpg" alt="Tarta de limón con merengue y un café con latte art sobre una mesa de mármol">
         </div>
       </section>
 
@@ -695,6 +741,13 @@
   function viewLocal() {
     return `
       <section class="container section">${localBlock('h1')}</section>
+      <section class="container" style="padding-bottom:88px">
+        <div class="section-head">
+          <div><h2 class="h2">Cómo llegar</h2><p class="sub">${esc(D.store.address)}. ${esc(D.store.hours)}.</p></div>
+          <a class="link-arrow" href="${D.store.mapsUrl}" target="_blank" rel="noopener">Abrir en Google Maps${icon('arrow', 16)}</a>
+        </div>
+        <iframe class="map-embed" src="${D.store.mapsEmbedUrl}" title="Mapa con la ubicación de Las Castillo en ${esc(D.store.address)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      </section>
       <section class="section--alt">
         <div class="container section">
           <div class="section-head">
@@ -750,7 +803,59 @@
     return { path, params: new URLSearchParams(qs), anchor };
   }
 
-  function router(focusMain = true) {
+  /* La ficha de una prenda, una novedad y los paneles de favoritos y búsqueda también van en la
+     dirección: #/catalogo?prenda=jean, #/novedades?nota=jeans, #/?panel=favoritos.
+     Así cada prenda tiene un link para compartir, y el botón Atrás del celular cierra la ventana
+     en lugar de salir de la página. */
+  const OVERLAY_KEYS = ['prenda', 'nota', 'panel'];
+  let currentBase = null; // la página dibujada, sin la ventana
+
+  const currentRoute = () => parseHash() || { path: '', params: new URLSearchParams(), anchor: '' };
+  const lookHash = (i) => (i > 0 ? `#/look?semana=${i}` : '#/look');
+
+  function buildHash(route, overlay = {}) {
+    const p = new URLSearchParams(route.params);
+    OVERLAY_KEYS.forEach((k) => p.delete(k));
+    Object.entries(overlay).forEach(([k, v]) => p.set(k, v));
+    const qs = p.toString();
+    return `#/${route.path}${qs ? `?${qs}` : ''}${route.anchor ? `#${route.anchor}` : ''}`;
+  }
+
+  /* Abre una ventana: suma un paso al historial, o lo reemplaza si ya había otra abierta */
+  function showOverlay(key, value) {
+    const hash = buildHash(currentRoute(), { [key]: value });
+    if (history.state && history.state.lcOverlay) history.replaceState({ lcOverlay: true }, '', hash);
+    else history.pushState({ lcOverlay: true }, '', hash);
+    router();
+  }
+
+  /* Cierra la ventana: vuelve un paso si la abrimos nosotros; si llegaron con el link, la saca de la dirección */
+  function hideOverlay() {
+    if (!openOverlayEl()) return;
+    const route = currentRoute();
+    if (!OVERLAY_KEYS.some((k) => route.params.has(k))) { closeOverlays(); return; }
+    if (history.state && history.state.lcOverlay) history.back();
+    else { history.replaceState(null, '', buildHash(route)); router(); }
+  }
+
+  function syncOverlay(params) {
+    const prenda = params.get('prenda');
+    const nota = params.get('nota');
+    const panel = params.get('panel');
+    let want = null;
+    if (prenda && productById.has(prenda)) want = `prenda:${prenda}`;
+    else if (nota && D.news.some((n) => n.id === nota)) want = `nota:${nota}`;
+    else if (panel === 'favoritos' || panel === 'buscar') want = `panel:${panel}`;
+    if (want === shownOverlay) return;
+    if (!want) { closeOverlays(); return; }
+    if (prenda && want.startsWith('prenda:')) openProduct(prenda);
+    else if (want.startsWith('nota:')) openNews(nota);
+    else if (panel === 'favoritos') { renderDrawer(); openOverlay('#drawer'); }
+    else { openOverlay('#search', '#search-input'); renderSearch($('#search-input').value); }
+    shownOverlay = want;
+  }
+
+  function router({ focusMain = true, force = false } = {}) {
     let route = parseHash();
     if (!route) {
       if (app.childElementCount) return;
@@ -759,9 +864,18 @@
     const key = VIEWS[route.path] ? route.path : '';
     const view = VIEWS[key];
 
+    // Misma página: solo se abre o se cierra la ventana que pide la dirección
+    const base = buildHash({ ...route, path: key });
+    if (!force && base === currentBase && app.childElementCount) { syncOverlay(route.params); return; }
+    currentBase = base;
+
     if (key === 'catalogo') {
       const cat = route.params.get('cat');
       state.catalog.cat = D.categories.some((c) => c.id === cat) ? cat : 'todo';
+    }
+    if (key === 'look') {
+      const n = Number(route.params.get('semana'));
+      state.look = Number.isInteger(n) && n > 0 && n < D.looks.length ? n : 0;
     }
 
     closeOverlays(false);
@@ -780,6 +894,7 @@
     if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }));
     else window.scrollTo({ top: 0, behavior: 'instant' });
     if (focusMain) app.focus({ preventScroll: true });
+    syncOverlay(route.params);
   }
 
   /* ---------- Menú mobile ---------- */
@@ -803,13 +918,11 @@
     if ((el = hit('[data-action]'))) {
       const action = el.dataset.action;
       if (action === 'open-search') {
-        openOverlay('#search', '#search-input');
-        renderSearch($('#search-input').value);
+        showOverlay('panel', 'buscar');
       } else if (action === 'open-favs') {
-        renderDrawer();
-        openOverlay('#drawer');
+        showOverlay('panel', 'favoritos');
       } else if (action === 'close-overlay') {
-        closeOverlays();
+        hideOverlay();
       } else if (action === 'toggle-menu') {
         setMenu(!$('#nav').classList.contains('is-open'));
       }
@@ -824,7 +937,8 @@
     }
     if ((el = hit('[data-unfav]'))) { toggleFav(el.dataset.unfav, false); return; }
     if ((el = hit('[data-consult]'))) { consult(el.dataset.consult, el.hasAttribute('data-with-size')); return; }
-    if ((el = hit('[data-product]'))) { openProduct(el.dataset.product); return; }
+    if ((el = hit('[data-product]'))) { showOverlay('prenda', el.dataset.product); return; }
+    if ((el = hit('[data-share]'))) { shareProduct(el.dataset.share); return; }
 
     if ((el = hit('[data-size]'))) {
       state.modalSize = el.dataset.size;
@@ -848,7 +962,6 @@
       return;
     }
 
-    if ((el = hit('[data-look]'))) { state.look = Number(el.dataset.look); router(); return; }
     if ((el = hit('[data-consult-look]'))) {
       const L = D.looks[Number(el.dataset.consultLook)];
       openWa(`Hola! Quiero consultar por el look "${L.title} ${L.titleEm}": ${L.items.map((i) => productById.get(i.id).name).join(', ')}.`);
@@ -862,7 +975,7 @@
     }
 
     if ((el = hit('[data-news-tag]'))) { state.newsTag = el.dataset.newsTag; updateNews(); return; }
-    if ((el = hit('[data-news]'))) { openNews(el.dataset.news); return; }
+    if ((el = hit('[data-news]'))) { showOverlay('nota', el.dataset.news); return; }
     if ((el = hit('[data-menu-tab]'))) { state.menuTab = el.dataset.menuTab; updateMenu(); return; }
 
     if ((el = hit('[data-step]'))) {
@@ -890,15 +1003,16 @@
     }
 
     if ((el = hit('a[href^="#/"]'))) {
-      if (el.dataset.lookLink !== undefined) state.look = Number(el.dataset.lookLink);
-      closeOverlays(false);
       closeMenu();
-      if (el.getAttribute('href') === location.hash) { e.preventDefault(); router(); }
+      const href = el.getAttribute('href');
+      if (href === location.hash) { e.preventDefault(); router({ force: true }); return; }
+      // Un link a la página que ya está abierta, desde una ventana: solo la cierra
+      if (openOverlayEl() && href === buildHash(currentRoute())) { e.preventDefault(); hideOverlay(); }
       return;
     }
 
     // Clic en el fondo oscuro de un overlay
-    if (t.classList && t.classList.contains('overlay')) closeOverlays();
+    if (t.classList && t.classList.contains('overlay')) hideOverlay();
   });
 
   // Resalta el número del look y su prenda en la lista a la vez
@@ -920,14 +1034,16 @@
   searchInput.addEventListener('input', () => renderSearch(searchInput.value));
   searchInput.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
+      // Sin esto, el mismo Enter «aprieta» el botón Cerrar de la ficha recién abierta
+      e.preventDefault();
       const first = $('#search-results [data-product]');
-      if (first) openProduct(first.dataset.product);
+      if (first) showOverlay('prenda', first.dataset.product);
     }
   });
 
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      if (openOverlayEl()) closeOverlays(); else closeMenu();
+      if (openOverlayEl()) hideOverlay(); else closeMenu();
       return;
     }
     if (e.key === 'Tab') {
@@ -946,5 +1062,5 @@
 
   $$('[data-wa-link]').forEach((a) => { a.href = waUrl(WA_HELLO); });
   syncFavs();
-  router(false);
+  router({ focusMain: false });
 })();

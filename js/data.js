@@ -17,7 +17,11 @@ window.LC = {
     cafeInstagramUrl: 'https://www.instagram.com/lascastillocoffeeclub/',
     whatsapp: '+54 9 11 7600-8972',
     /* Número para los enlaces wa.me: sin +, espacios ni guiones */
-    whatsappNumber: '5491176008972'
+    whatsappNumber: '5491176008972',
+    /* Número que recibe las reservas del café. Por ahora es el mismo de la tienda */
+    cafeWhatsappNumber: '5491176008972',
+    /* Mapa de la página El local (Google Maps, no necesita clave) */
+    mapsEmbedUrl: 'https://maps.google.com/maps?q=Buenos+Aires+1491%2C+Don+Torcuato%2C+Buenos+Aires%2C+Argentina&z=16&output=embed'
   },
 
   categories: [
