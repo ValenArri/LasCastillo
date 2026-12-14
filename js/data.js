@@ -54,7 +54,7 @@ window.LC = {
   ],
 
   /* Prendas.
-     Las ocho primeras son reales: la campera militar y el palazzo, con fotos y precios que pasó la tienda,
+     Las ocho primeras son reales: la campera Napoleón y el palazzo, con fotos y precios que pasó la tienda,
      y seis prendas con fotos y precios de la tienda de WhatsApp de Las Castillo.
      Las que llevan example: true son de muestra para la propuesta: fotos de Unsplash
      (licencia libre) y precios de referencia. Se reemplazan por prendas reales.
@@ -64,8 +64,8 @@ window.LC = {
      el precio con descuento y el anterior tachado. Las promociones de ahora son de muestra. */
   products: [
     {
-      id: 'campera-militar-roja', name: 'Campera militar roja', cat: 'camperas',
-      image: 'assets/img/productos/campera-militar-roja.jpg', tint: '#C9B8A6',
+      id: 'campera-napoleon', name: 'Campera Napoleón', cat: 'camperas',
+      image: 'assets/img/productos/campera-napoleon.jpg', tint: '#C9B8A6',
       colors: ['rojo'], sizes: ['S', 'M', 'L'], price: 50000,
       badge: 'Nuevo', isNew: true, order: 1,
       desc: 'Roja y corta, con cuello mao y botones metálicos en doble fila, al estilo militar.'
@@ -817,11 +817,11 @@ window.LC = {
   looks: [
     {
       id: 'look-rojo', week: 'Esta semana', tint: '#D9CFC4',
-      image: 'assets/img/looks/rojo-palazzo.jpg', alt: 'Campera militar roja con top negro, pantalón palazzo blanco y un café para llevar, en la vereda',
+      image: 'assets/img/looks/rojo-palazzo.jpg', alt: 'Campera Napoleón roja con top negro, pantalón palazzo blanco y un café para llevar, en la vereda',
       title: 'Rojo militar,', titleEm: 'con palazzo blanco',
-      text: 'Campera militar roja y pantalón palazzo blanco, para un día de sol. Llevate el look completo o la prenda que más te guste.',
+      text: 'Campera Napoleón roja y pantalón palazzo blanco, para un día de sol. Llevate el look completo o la prenda que más te guste.',
       items: [
-        { id: 'campera-militar-roja', x: 63, y: 38 },
+        { id: 'campera-napoleon', x: 63, y: 38 },
         { id: 'pantalon-palazzo-blanco', x: 53, y: 77 }
       ]
     },
@@ -860,10 +860,10 @@ window.LC = {
   news: [
     {
       id: 'look-rojo', tag: 'Looks', date: '14 dic', image: 'assets/img/looks/rojo-palazzo.jpg',
-      alt: 'Campera militar roja con top negro y pantalón palazzo blanco',
+      alt: 'Campera Napoleón roja con top negro y pantalón palazzo blanco',
       title: 'Nuevo look de la semana',
-      excerpt: 'Campera militar roja con palazzo blanco. Mirá cómo combinarlo.',
-      body: ['Esta semana elegimos la campera militar roja, corta y con botones metálicos, con un pantalón palazzo blanco.', 'Las dos prendas llegaron al local en talles S, M y L. Podés llevarte el look completo o la prenda que más te guste.'],
+      excerpt: 'Campera Napoleón roja con palazzo blanco. Mirá cómo combinarlo.',
+      body: ['Esta semana elegimos la campera Napoleón, roja, corta y con botones metálicos, con un pantalón palazzo blanco.', 'Las dos prendas llegaron al local en talles S, M y L. Podés llevarte el look completo o la prenda que más te guste.'],
       cta: { label: 'Ver el look', href: '#/look' }
     },
     {

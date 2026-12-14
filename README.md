@@ -52,7 +52,7 @@ assets/img/       Fotos del local y del café, íconos de la pestaña (icono-*.p
 
 ## Qué es real y qué es de muestra
 
-**Real**: las ocho primeras prendas del catálogo, con su foto y su precio. La campera militar roja y el pantalón palazzo blanco los pasó la tienda, junto con la foto del look de esta semana; al palazzo se le puso un fondo marrón claro para que se vea la prenda. Las otras seis son de la tienda de WhatsApp de Las Castillo: la camisa militar, la camisa broderie, el vestido mangas estampado, la campera de encaje, la musculosa y el jean. También son reales las fotos del local y del café, la carta del Coffee Club y los datos del local: dirección, horarios y WhatsApp, sacados del perfil de empresa de WhatsApp. El café abre en el mismo horario que la tienda, de lunes a sábado de 9 a 19 h; las reservas se pueden pedir hasta las 18:30.
+**Real**: las ocho primeras prendas del catálogo, con su foto y su precio. La campera Napoleón y el pantalón palazzo blanco los pasó la tienda, junto con la foto del look de esta semana; al palazzo se le puso un fondo marrón claro para que se vea la prenda. Las otras seis son de la tienda de WhatsApp de Las Castillo: la camisa militar, la camisa broderie, el vestido mangas estampado, la campera de encaje, la musculosa y el jean. También son reales las fotos del local y del café, la carta del Coffee Club y los datos del local: dirección, horarios y WhatsApp, sacados del perfil de empresa de WhatsApp. El café abre en el mismo horario que la tienda, de lunes a sábado de 9 a 19 h; las reservas se pueden pedir hasta las 18:30.
 
 **De muestra**, para presentar la propuesta: las otras 114 prendas, las fotos de los tres looks anteriores y la de los croissants de las novedades. En `js/data.js` esas prendas llevan `example: true`. Sus precios son de referencia, en el mismo rango que los reales, y también son de muestra las 14 promociones. Las fechas de las novedades también son de ejemplo. Las fotos son de [Unsplash](https://unsplash.com/license), que permite usarlas gratis y sin atribución:
 
@@ -175,6 +175,6 @@ Para cambiar una prenda de muestra por una real, reemplazá su foto en `assets/i
 ## Para completar
 
 - Los talles de las seis prendas de la tienda de WhatsApp: por ahora cinco dicen «Talle único»; el jean va del 38 al 50.
-- Fotos más grandes de la campera militar y del look de esta semana: las de ahora son capturas chicas y se ven un poco borrosas.
+- Fotos más grandes de la campera Napoleón y del look de esta semana: las de ahora son capturas chicas y se ven un poco borrosas.
 - El número de WhatsApp de las reservas del café: por ahora es el de la tienda. Se cambia en `js/data.js`, en `cafeWhatsappNumber`.
 - La dirección donde se publique la página. La vista previa al compartir el link necesita direcciones completas: `og:url` y `og:image`, en `index.html`, apuntan a `https://valenarri.github.io/LasCastillo/`. Si se publica en otro lado, hay que cambiarlas.
