@@ -20,11 +20,20 @@
 
   const IG_URL = D.store.instagramUrl;
   const money = (n) => `$${n.toLocaleString('es-AR')}`;
-  const priceOf = (p) => (p.price ? money(p.price) : '$ [precio]');
+  /* Precio final: con promo, el descuento redondeado a $100 */
+  const finalPrice = (p) => (p.promo ? Math.round((p.price * (100 - p.promo)) / 10000) * 100 : p.price);
+  const priceOf = (p) => (p.price ? money(finalPrice(p)) : '$ [precio]');
+  /* Precio para mostrar: con promo, el nuevo en azul y el anterior tachado */
+  const priceHtml = (p) => (p.promo && p.price
+    ? `<span class="price price--promo">${priceOf(p)}</span><s class="price-old"><span class="visually-hidden">Antes </span>${money(p.price)}</s>`
+    : `<span class="price">${priceOf(p)}</span>`);
+  const promoText = (p) => `Promo −${p.promo}%`;
   const productById = new Map(D.products.map((p) => [p.id, p]));
   const colorById = new Map(D.colors.map((c) => [c.id, c]));
   const catLabel = (id) => (D.categories.find((c) => c.id === id) || {}).label || '';
   const sizesText = (p) => p.sizesLabel || p.sizes.join(' · ');
+  /* «talle M» o «talle único», para los mensajes */
+  const sizeLabel = (s) => (norm(s) === 'talle unico' ? 'talle único' : `talle ${s}`);
 
   /* ---------- Íconos ---------- */
 
@@ -38,6 +47,8 @@
     close: '<path d="M6 6l12 12M18 6 6 18"/>',
     check: '<path d="m5 12.5 4.5 4.5L19 7.5"/>',
     share: '<path d="M12 14.5V3.5M8 7.5l4-4 4 4"/><path d="M5.5 11.5v7a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-7"/>',
+    search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/>',
+    tag: '<path d="M3.5 12.1V4.5a1 1 0 0 1 1-1h7.6l8.4 8.4a1.5 1.5 0 0 1 0 2.1l-6.1 6.1a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8.2" cy="8.2" r="1.4"/>',
     cash: '<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6.5 9.5h.01M17.5 14.5h.01"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
     cup: '<path d="M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V9z"/><path d="M16 10.5h1.5a2.5 2.5 0 0 1 0 5H16"/><path d="M8.5 3.5c-.6.8-.6 1.7 0 2.5M12 3.5c-.6.8-.6 1.7 0 2.5"/>'
@@ -84,14 +95,29 @@
     }
   };
 
+  /* Favoritos: cada prenda con su talle ({ id, size }). Las que se guardaron antes,
+     cuando no se pedía talle, quedan con el único que tengan o con el talle por elegir. */
+  function loadFavs() {
+    const favs = new Map();
+    storage.get('lc-favs', []).forEach((f) => {
+      const id = typeof f === 'string' ? f : f && f.id;
+      const p = productById.get(id);
+      if (!p) return;
+      const size = f && p.sizes.includes(f.size) ? f.size : (p.sizes.length === 1 ? p.sizes[0] : null);
+      favs.set(id, size);
+    });
+    return favs;
+  }
+
   const state = {
-    favs: new Set(storage.get('lc-favs', []).filter((id) => productById.has(id))),
-    catalog: { cat: 'todo', color: null, sort: 'nuevos', shown: 0 },
+    favs: loadFavs(), // id → talle (null si falta elegirlo)
+    catalog: { cat: 'todo', color: null, promo: false, q: '', sort: 'nuevos', shown: 0 },
     look: 0,
     newsTag: 'Todas',
     menuTab: D.menu[0].id,
     people: 2,
-    modalSize: null
+    modalSize: null,
+    picks: new Map() // talles elegidos en la ventana «¿Qué talle?»
   };
 
   /* ---------- Toast ---------- */
@@ -131,14 +157,19 @@
 
   /* ---------- Favoritos ---------- */
 
-  function toggleFav(id, force) {
-    const has = state.favs.has(id);
-    const next = force ?? !has;
-    if (next === has) return false;
-    if (next) state.favs.add(id); else state.favs.delete(id);
-    storage.set('lc-favs', [...state.favs]);
+  const saveFavs = () => storage.set('lc-favs', [...state.favs].map(([id, size]) => ({ id, size })));
+
+  /* Guarda una prenda con su talle, o le cambia el talle si ya estaba */
+  function setFav(id, size) {
+    state.favs.set(id, size);
+    saveFavs();
     syncFavs(id);
-    return true;
+  }
+
+  function removeFav(id) {
+    if (!state.favs.delete(id)) return;
+    saveFavs();
+    syncFavs(id);
   }
 
   function restart(el, cls) {
@@ -159,24 +190,52 @@
       const p = productById.get(btn.dataset.fav);
       const on = state.favs.has(p.id);
       btn.setAttribute('aria-pressed', String(on));
-      if (!btn.hasAttribute('data-fav-text')) {
-        btn.setAttribute('aria-label', `${on ? 'Quitar de favoritos' : 'Guardar en favoritos'}: ${p.name}`);
-      }
+      btn.setAttribute('aria-label', `${on ? 'Quitar de favoritos' : 'Guardar en favoritos'}: ${p.name}`);
       if (on && btn.dataset.fav === changedId) restart(btn, 'is-pop');
     });
+    renderModalFav(changedId);
 
     if (!$('#drawer').hidden) renderDrawer();
   }
 
+  /* Corazón de las tarjetas: si la prenda no está guardada, primero pregunta el talle */
   const favBtn = (p, extra = '') => {
     const on = state.favs.has(p.id);
-    return `<button class="fav-btn ${extra}" type="button" data-fav="${p.id}" aria-pressed="${on}" aria-label="${on ? 'Quitar de favoritos' : 'Guardar en favoritos'}: ${esc(p.name)}">${icon('heart', 19)}</button>`;
+    return `<button class="fav-btn ${extra}" type="button" data-fav="${p.id}" aria-haspopup="dialog" aria-pressed="${on}" aria-label="${on ? 'Quitar de favoritos' : 'Guardar en favoritos'}: ${esc(p.name)}">${icon('heart', 19)}</button>`;
   };
+
+  /* Botón Guardar de la ficha: «Guardar», «Guardado · talle M» o «Cambiar a talle L» */
+  function renderModalFav(changedId) {
+    const btn = $('#modal [data-modal-fav]');
+    if (!btn) return;
+    const id = btn.dataset.modalFav;
+    const saved = state.favs.has(id);
+    const savedSize = state.favs.get(id);
+    const changing = saved && state.modalSize && state.modalSize !== savedSize;
+    let text = 'Guardar';
+    if (changing) text = `Cambiar a ${sizeLabel(state.modalSize)}`;
+    else if (saved) text = savedSize ? `Guardado · ${sizeLabel(savedSize)}` : 'Guardado';
+    btn.setAttribute('aria-pressed', String(saved && !changing));
+    btn.innerHTML = `${icon('heart', 18)}${text}`;
+    if (saved && id === changedId) restart(btn, 'is-pop');
+  }
 
   function renderDrawer() {
     const body = $('#drawer-body');
     const foot = $('#drawer-foot');
-    const items = [...state.favs].map((id) => productById.get(id)).filter(Boolean);
+    const items = [...state.favs.keys()].map((id) => productById.get(id)).filter(Boolean);
+
+    /* El talle se puede cambiar desde acá; con un solo talle, solo se muestra */
+    const sizeField = (p) => {
+      const size = state.favs.get(p.id);
+      if (p.sizes.length === 1) return `<span>${esc(p.sizes[0])}</span>`;
+      return `<label class="fav-row__size">Talle
+        <select class="select select--sm${size ? '' : ' is-missing'}" data-fav-size="${p.id}">
+          ${size ? '' : '<option value="">Elegí</option>'}
+          ${p.sizes.map((s) => `<option${s === size ? ' selected' : ''}>${esc(s)}</option>`).join('')}
+        </select>
+      </label>`;
+    };
 
     body.innerHTML = items.length
       ? items.map((p) => `
@@ -184,7 +243,8 @@
           ${pic({ ...p, alt: '' })}
           <div class="fav-row__info">
             <p><button type="button" data-product="${p.id}">${esc(p.name)}</button></p>
-            <p class="muted" style="font-size:14px">${priceOf(p)} · ${esc(sizesText(p))}</p>
+            <p class="fav-row__meta">${priceOf(p)}${p.promo ? ' <span class="fav-row__promo">Promo</span>' : ''}</p>
+            <div class="fav-row__meta">${sizeField(p)}</div>
           </div>
           <button class="icon-btn" type="button" data-unfav="${p.id}" aria-label="Quitar ${esc(p.name)} de favoritos">${icon('close', 18)}</button>
         </div>`).join('')
@@ -206,9 +266,9 @@
 
   /* ---------- Overlays (modal, favoritos, búsqueda) ---------- */
 
-  const OVERLAYS = ['#modal', '#drawer', '#search'];
+  const OVERLAYS = ['#modal', '#drawer'];
   let lastFocus = null;
-  let shownOverlay = null; // la ventana abierta, como figura en la dirección: «prenda:jean», «panel:favoritos»
+  let shownOverlay = null; // la ventana abierta, como figura en la dirección: «prenda:jean», «guardar:jean», «panel:favoritos»
 
   const openOverlayEl = () => OVERLAYS.map((s) => $(s)).find((el) => !el.hidden);
   const focusables = (root) => $$('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])', root)
@@ -238,40 +298,135 @@
   function openProduct(id) {
     const p = productById.get(id);
     if (!p) return;
-    state.modalSize = p.sizes.length === 1 ? p.sizes[0] : null;
+    // Si ya está en favoritos, aparece marcado el talle que se guardó
+    state.modalSize = state.favs.get(id) || null;
     const lookIdx = D.looks.findIndex((l) => l.items.some((i) => i.id === id));
     const look = D.looks[lookIdx];
+    const tags = [
+      p.badge && `<span style="color:var(--accent)">${esc(p.badge)}</span>`,
+      p.promo && `<span style="color:var(--promo)">${promoText(p)}</span>`
+    ].filter(Boolean);
     const panel = $('#modal-panel');
     panel.className = 'modal';
+    $('#modal').classList.remove('is-sheet');
     panel.innerHTML = `
       <button class="icon-btn modal__close" type="button" data-action="close-overlay" aria-label="Cerrar">${icon('close')}</button>
       <div class="modal__grid">
         ${pic(p, `Foto: ${p.name}`)}
         <div class="modal__body">
-          <p class="breadcrumb" style="margin:0">${catLabel(p.cat)}${p.badge ? ` · <span style="color:var(--accent)">${esc(p.badge)}</span>` : ''}</p>
+          <p class="breadcrumb" style="margin:0">${[catLabel(p.cat), ...tags].join(' · ')}</p>
           <h2 class="h2" id="modal-title">${esc(p.name)}</h2>
-          <p class="price" style="margin:0;font-size:20px">${priceOf(p)}</p>
+          <p class="prices prices--lg">${priceHtml(p)}</p>
           <p class="muted" style="margin:0;line-height:1.6">${esc(p.desc)}</p>
           <div>
             <p class="opt-label">Color</p>
             <div class="row" style="gap:10px 18px">${p.colors.map((c) => colorById.get(c)).map((c) => `<span class="color-chip"><i style="background:${c.hex}"></i>${c.label}</span>`).join('')}</div>
           </div>
-          ${p.sizes.length > 1 ? `
           <div>
             <p class="opt-label" id="size-label">Talle <span id="size-hint" style="color:var(--accent)"></span></p>
             <div class="size-opts" role="group" aria-labelledby="size-label">
-              ${p.sizes.map((s) => `<button class="pill" type="button" data-size="${s}" aria-pressed="false">${s}</button>`).join('')}
+              ${p.sizes.map((s) => `<button class="pill" type="button" data-size="${esc(s)}" aria-pressed="${s === state.modalSize}">${esc(s)}</button>`).join('')}
             </div>
-          </div>` : `<p class="opt-label" style="margin:0">${esc(p.sizesLabel || 'Talle único')}</p>`}
+          </div>
           <div class="row">
             <button class="btn" type="button" data-consult="${p.id}" data-with-size>${icon('wa', 18)}Consultar por WhatsApp</button>
-            <button class="btn btn--ghost fav-text" type="button" data-fav="${p.id}" data-fav-text aria-pressed="${state.favs.has(p.id)}">${icon('heart', 18)}Guardar</button>
+            <button class="btn btn--ghost fav-text" type="button" data-modal-fav="${p.id}" aria-pressed="false">${icon('heart', 18)}Guardar</button>
             <button class="btn btn--ghost" type="button" data-share="${p.id}">${icon('share', 18)}Compartir</button>
           </div>
           ${look ? `<a class="link-arrow" style="align-self:flex-start" href="${lookHash(lookIdx)}">Es parte del look «${esc(`${look.title} ${look.titleEm}`)}»${icon('arrow', 16)}</a>` : ''}
         </div>
       </div>`;
+    renderModalFav();
     openOverlay('#modal', '.modal__close');
+  }
+
+  /* Pide el talle en la ficha antes de consultar o guardar */
+  function askModalSize(action) {
+    $('#size-hint').textContent = `· elegí uno para ${action}`;
+    const first = $('#modal [data-size]');
+    if (first) first.focus();
+    toast(`Elegí un talle para ${action}`);
+  }
+
+  /* Guardar desde la ficha: pide talle; si ya estaba guardada, la quita o le cambia el talle */
+  function modalFav(id) {
+    const p = productById.get(id);
+    const saved = state.favs.has(id);
+    const savedSize = state.favs.get(id);
+    if (saved && (!state.modalSize || state.modalSize === savedSize)) {
+      removeFav(id);
+      toast(`Quitaste «${p.name}» de favoritos`);
+      return;
+    }
+    if (!state.modalSize) { askModalSize('guardar'); return; }
+    $('#size-hint').textContent = '';
+    setFav(id, state.modalSize);
+    toast(saved
+      ? `Cambiaste «${p.name}» a ${sizeLabel(state.modalSize)}`
+      : `Guardaste «${p.name}» en ${sizeLabel(state.modalSize)}`);
+  }
+
+  /* Ventana «¿Qué talle?»: se abre al tocar el corazón de una prenda que no se abrió,
+     o «Guardar el look» (value = «look-0»). Pide el talle de cada prenda antes de guardarla. */
+  const sheetItems = (value) => {
+    const m = /^look-(\d+)$/.exec(value || '');
+    if (m) {
+      const look = D.looks[Number(m[1])];
+      return look ? { look, items: look.items.map((i) => productById.get(i.id)) } : null;
+    }
+    const p = productById.get(value);
+    return p ? { look: null, items: [p] } : null;
+  };
+
+  function openSaveSheet(value) {
+    const { look, items } = sheetItems(value);
+    state.picks = new Map(items.map((p) => [p.id, state.favs.get(p.id) || null]));
+    const one = items.length === 1;
+    const panel = $('#modal-panel');
+    panel.className = 'modal modal--sheet';
+    $('#modal').classList.add('is-sheet');
+    panel.innerHTML = `
+      <button class="icon-btn modal__close" type="button" data-action="close-overlay" aria-label="Cerrar">${icon('close')}</button>
+      <div class="sheet">
+        <div class="sheet__head">
+          <p class="eyebrow">Guardar en favoritos</p>
+          <h2 class="h3" id="modal-title">${look ? `${esc(look.title)} <em>${esc(look.titleEm)}</em>` : '¿Qué talle?'}</h2>
+          <p class="muted">${one ? 'Elegí tu talle para guardarla en favoritos.' : 'Elegí el talle de cada prenda del look.'}</p>
+        </div>
+        ${items.map((p) => `
+        <div class="sheet-item">
+          ${pic({ ...p, alt: '' })}
+          <div class="sheet-item__info">
+            <p class="sheet-item__name" id="pick-${p.id}">${esc(p.name)}</p>
+            <p class="prices">${priceHtml(p)}</p>
+            <div class="size-opts" role="group" aria-labelledby="pick-${p.id}">
+              ${p.sizes.map((s) => `<button class="pill" type="button" data-pick="${p.id}" data-pick-size="${esc(s)}" aria-pressed="${s === state.picks.get(p.id)}">${esc(s)}</button>`).join('')}
+            </div>
+            <p class="sheet-item__hint" id="pick-hint-${p.id}" aria-live="polite"></p>
+          </div>
+        </div>`).join('')}
+        <button class="btn btn--block" type="button" data-save-sheet>${icon('heart', 18)}${one ? 'Guardar en favoritos' : `Guardar las ${items.length} prendas`}</button>
+      </div>`;
+    const chosen = $('#modal [data-pick][aria-pressed="true"]');
+    openOverlay('#modal', chosen ? '[data-save-sheet]' : '[data-pick]');
+  }
+
+  function saveSheet() {
+    const missing = [...state.picks].filter(([, size]) => !size).map(([id]) => id);
+    missing.forEach((id) => { $(`#pick-hint-${id}`).textContent = 'Elegí un talle'; });
+    if (missing.length) {
+      $(`#modal [data-pick="${missing[0]}"]`).focus();
+      return;
+    }
+    const entries = [...state.picks];
+    entries.forEach(([id, size]) => state.favs.set(id, size));
+    saveFavs();
+    hideOverlay();
+    entries.forEach(([id]) => syncFavs(id));
+    const [id, size] = entries[0];
+    toast(entries.length === 1
+      ? `Guardaste «${productById.get(id).name}» en ${sizeLabel(size)}`
+      : `Guardaste las ${entries.length} prendas del look en favoritos`);
   }
 
   function openNews(id) {
@@ -279,6 +434,7 @@
     if (!n) return;
     const panel = $('#modal-panel');
     panel.className = 'modal modal--narrow';
+    $('#modal').classList.remove('is-sheet');
     panel.innerHTML = `
       <button class="icon-btn modal__close" type="button" data-action="close-overlay" aria-label="Cerrar">${icon('close')}</button>
       ${n.image ? `<img class="modal__media" src="${n.image}" alt="${esc(n.alt)}">` : ph(n.tint, n.icon, '', 'modal__media')}
@@ -294,60 +450,35 @@
   function consult(id, withSize) {
     const p = productById.get(id);
     if (!p) return;
-    const needsSize = withSize && p.sizes.length > 1;
-    if (needsSize && !state.modalSize) {
-      $('#size-hint').textContent = '· elegí uno para consultar';
-      const first = $('#modal [data-size]');
-      if (first) first.focus();
-      toast('Elegí un talle para consultar');
-      return;
-    }
-    openWa(`Hola! Quiero consultar por ${p.name}${needsSize ? ` en talle ${state.modalSize}` : ''} (${priceOf(p)}).${isOnline ? `\n${productLink(p.id)}` : ''}`);
-  }
-
-  /* ---------- Búsqueda ---------- */
-
-  function highlight(text, q) {
-    if (!q) return esc(text);
-    const i = norm(text).indexOf(q);
-    if (i < 0) return esc(text);
-    return `${esc(text.slice(0, i))}<mark>${esc(text.slice(i, i + q.length))}</mark>${esc(text.slice(i + q.length))}`;
-  }
-
-  function renderSearch(raw) {
-    const box = $('#search-results');
-    const q = norm(raw.trim());
-    const list = q
-      ? D.products.filter((p) => norm([p.name, catLabel(p.cat), ...p.colors.map((c) => colorById.get(c).label)].join(' ')).includes(q))
-      : D.products.filter((p) => p.isNew);
-
-    if (q && !list.length) {
-      box.innerHTML = `<p class="search__hint">No encontramos «${esc(raw.trim())}». Probá con “vestido”, “rosa” o “accesorios”.</p>`;
-      return;
-    }
-    const title = q ? `${list.length} ${list.length === 1 ? 'resultado' : 'resultados'}` : 'Nuevos ingresos';
-    box.innerHTML = `<p class="search__hint">${title}</p>${list.map((p) => `
-      <button class="result" type="button" data-product="${p.id}">
-        ${pic({ ...p, alt: '' })}
-        <span>${highlight(p.name, q)}<small>${catLabel(p.cat)} · ${priceOf(p)}</small></span>
-      </button>`).join('')}`;
+    if (withSize && !state.modalSize) { askModalSize('consultar'); return; }
+    const promo = p.promo ? `, en promo con ${p.promo}% off` : '';
+    openWa(`Hola! Quiero consultar por ${p.name}${withSize ? ` en ${sizeLabel(state.modalSize)}` : ''} (${priceOf(p)}${promo}).${isOnline ? `\n${productLink(p.id)}` : ''}`);
   }
 
   /* ---------- Bloques compartidos ---------- */
+
+  /* Burbujas sobre la foto: «Nuevo» o «Últimas unidades», y la azul de promoción */
+  const badges = (p) => {
+    const list = [
+      p.badge && `<span class="product__badge${p.badgeDark ? ' product__badge--dark' : ''}">${esc(p.badge)}</span>`,
+      p.promo && `<span class="product__badge product__badge--promo">${promoText(p)}</span>`
+    ].filter(Boolean);
+    return list.length ? `<div class="product__badges">${list.join('')}</div>` : '';
+  };
 
   function productCard(p) {
     return `
       <article class="product">
         <div class="product__media">
           <button class="product__open" type="button" data-product="${p.id}" tabindex="-1" aria-hidden="true">${pic(p, p.name)}</button>
-          ${p.badge ? `<span class="product__badge${p.badgeDark ? ' product__badge--dark' : ''}">${esc(p.badge)}</span>` : ''}
+          ${badges(p)}
           ${favBtn(p)}
         </div>
         <div class="product__body">
           <h3 class="product__name"><button type="button" data-product="${p.id}">${esc(p.name)}</button></h3>
           <p class="product__meta">${esc(sizesText(p))}</p>
           <div class="product__foot">
-            <span class="price">${priceOf(p)}</span>
+            <span class="prices">${priceHtml(p)}</span>
             <button class="consult" type="button" data-consult="${p.id}" aria-label="Consultar por ${esc(p.name)}">${icon('wa', 16)}Consultar</button>
           </div>
         </div>
@@ -412,14 +543,14 @@
             <div class="look-item" data-spot="${p.id}">
               <span class="look-item__num" aria-hidden="true">${n + 1}</span>
               ${pic({ ...p, alt: '' })}
-              <div class="look-item__info"><p>${esc(p.name)}</p><p>${priceOf(p)} · ${esc(sizesText(p))}</p></div>
+              <div class="look-item__info"><p>${esc(p.name)}</p><p>${priceOf(p)}${p.promo ? ' (promo)' : ''} · ${esc(sizesText(p))}</p></div>
               ${favBtn(p, 'fav-btn--inline')}
               <button class="text-btn" type="button" data-product="${p.id}" aria-label="Ver ${esc(p.name)}">Ver</button>
             </div>`).join('')}
           </div>
           <div class="row">
             <button class="btn" type="button" data-consult-look="${idx}">${icon('wa', 18)}Consultar el look completo</button>
-            <button class="btn btn--ghost" type="button" data-save-look="${idx}">${icon('heart', 18)}Guardar el look</button>
+            <button class="btn btn--ghost" type="button" data-save-look="${idx}" aria-haspopup="dialog">${icon('heart', 18)}Guardar el look</button>
           </div>
         </div>
       </div>`;
@@ -488,6 +619,15 @@
       ${pageHead('Catálogo', 'Catálogo', 'Ropa colorida y en tonos cálidos, elegida prenda por prenda. Guardá tus favoritas y consultanos por WhatsApp.')}
       <section class="container" style="padding-bottom:88px">
         <div class="toolbar">
+          <div class="toolbar__top">
+            <div class="search-field" role="search">
+              ${icon('search', 18)}
+              <label class="visually-hidden" for="cat-q">Buscar en el catálogo</label>
+              <input id="cat-q" type="search" placeholder="${matchMedia('(max-width: 640px)').matches ? 'Buscá una prenda' : 'Buscá por prenda, color o categoría'}" autocomplete="off" enterkeyhint="search">
+              <button class="icon-btn search-field__clear" type="button" data-clear-search aria-label="Borrar la búsqueda" hidden>${icon('close', 16)}</button>
+            </div>
+            <button class="pill pill--promo" type="button" data-promo-filter aria-pressed="false">${icon('tag', 16)}Promociones</button>
+          </div>
           <div class="pills" role="group" aria-label="Categoría">
             ${D.categories.map((c) => `<button class="pill" type="button" data-cat="${c.id}" aria-pressed="false">${c.label}</button>`).join('')}
           </div>
@@ -501,6 +641,8 @@
           <label class="row" style="gap:10px">Ordenar
             <select class="select" id="cat-sort">
               <option value="nuevos">Nuevos primero</option>
+              <option value="precio-asc">Precio: menor a mayor</option>
+              <option value="precio-desc">Precio: mayor a menor</option>
               <option value="az">Nombre A–Z</option>
               <option value="za">Nombre Z–A</option>
             </select>
@@ -512,12 +654,25 @@
       </section>`;
   }
 
+  /* Texto donde busca el buscador del catálogo: nombre, categoría, colores y «promo» */
+  const searchText = new Map(D.products.map((p) => [p.id, norm([
+    p.name, catLabel(p.cat), ...p.colors.map((c) => colorById.get(c).label), p.promo ? 'promo promocion oferta' : ''
+  ].join(' '))]));
+
   function filteredProducts() {
-    const { cat, color, sort } = state.catalog;
-    const list = D.products.filter((p) => (cat === 'todo' || p.cat === cat) && (!color || p.colors.includes(color)));
+    const { cat, color, promo, q, sort } = state.catalog;
+    // Cada palabra tiene que aparecer: «vestido rojo» trae los vestidos rojos
+    const words = norm(q).split(/\s+/).filter(Boolean);
+    const list = D.products.filter((p) => (cat === 'todo' || p.cat === cat)
+      && (!color || p.colors.includes(color))
+      && (!promo || p.promo)
+      && words.every((w) => searchText.get(p.id).includes(w)));
+    const byOrder = (a, b) => a.order - b.order;
+    if (sort === 'precio-asc') return list.sort((a, b) => (finalPrice(a) - finalPrice(b)) || byOrder(a, b));
+    if (sort === 'precio-desc') return list.sort((a, b) => (finalPrice(b) - finalPrice(a)) || byOrder(a, b));
     if (sort === 'az') return list.sort((a, b) => a.name.localeCompare(b.name, 'es'));
     if (sort === 'za') return list.sort((a, b) => b.name.localeCompare(a.name, 'es'));
-    return list.sort((a, b) => (Number(!!b.isNew) - Number(!!a.isNew)) || a.order - b.order);
+    return list.sort((a, b) => (Number(!!b.isNew) - Number(!!a.isNew)) || byOrder(a, b));
   }
 
   /* El catálogo se muestra de a CAT_PAGE prendas; "Ver más" suma otra tanda.
@@ -528,20 +683,30 @@
     const c = state.catalog;
     $$('[data-cat]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.cat === c.cat)));
     $$('[data-color]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.color === c.color)));
+    $('[data-promo-filter]').setAttribute('aria-pressed', String(c.promo));
+    const qInput = $('#cat-q');
+    if (qInput.value !== c.q) qInput.value = c.q;
+    $('[data-clear-search]').hidden = !c.q;
+    const q = c.q.trim();
     const list = filteredProducts();
     const before = more ? c.shown : 0;
     c.shown = more ? c.shown + CAT_PAGE : CAT_PAGE;
     const visible = list.slice(0, c.shown);
     $('#cat-count').textContent = `${list.length} ${list.length === 1 ? 'prenda' : 'prendas'}`;
-    const active = [c.cat !== 'todo' && catLabel(c.cat), c.color && colorById.get(c.color).label].filter(Boolean);
+    const active = [
+      q && `«${esc(q)}»`,
+      c.cat !== 'todo' && catLabel(c.cat),
+      c.color && colorById.get(c.color).label,
+      c.promo && 'En promoción'
+    ].filter(Boolean);
     $('#cat-active').innerHTML = active.length
       ? `<span>· ${active.join(' · ')}</span><button class="text-btn" type="button" data-clear-filters>Limpiar filtros</button>`
       : '';
     $('#cat-grid').innerHTML = list.length
       ? visible.map(productCard).join('')
       : `<div class="empty">
-          <p class="h3">No hay prendas con esos filtros</p>
-          <p class="muted" style="margin:0">Probá con otro color o categoría.</p>
+          <p class="h3">${q ? `No encontramos «${esc(q)}»` : 'No hay prendas con esos filtros'}</p>
+          <p class="muted" style="margin:0">${q ? 'Probá con otra palabra, como “vestido”, “rosa” o “accesorios”, o sacá algún filtro.' : 'Probá con otro color o categoría.'}</p>
           <button class="btn btn--ghost btn--sm" type="button" data-clear-filters>Limpiar filtros</button>
         </div>`;
     $('#cat-more').innerHTML = list.length > visible.length
@@ -552,7 +717,11 @@
     if (more) $$('#cat-grid .product__name button')[before]?.focus({ preventScroll: true });
     const open = currentRoute().params;
     const keep = Object.fromEntries(OVERLAY_KEYS.filter((k) => open.has(k)).map((k) => [k, open.get(k)]));
-    const params = new URLSearchParams(c.cat !== 'todo' ? { cat: c.cat } : {});
+    // Los filtros quedan en la dirección: #/catalogo?cat=vestidos&promo=1&q=rojo
+    const params = new URLSearchParams();
+    if (c.cat !== 'todo') params.set('cat', c.cat);
+    if (c.promo) params.set('promo', '1');
+    if (q) params.set('q', q);
     history.replaceState(history.state, '', buildHash({ path: 'catalogo', params, anchor: '' }, keep));
     currentBase = buildHash(currentRoute());
   }
@@ -807,7 +976,7 @@
      dirección: #/catalogo?prenda=jean, #/novedades?nota=jeans, #/?panel=favoritos.
      Así cada prenda tiene un link para compartir, y el botón Atrás del celular cierra la ventana
      en lugar de salir de la página. */
-  const OVERLAY_KEYS = ['prenda', 'nota', 'panel'];
+  const OVERLAY_KEYS = ['prenda', 'nota', 'guardar', 'panel'];
   let currentBase = null; // la página dibujada, sin la ventana
 
   const currentRoute = () => parseHash() || { path: '', params: new URLSearchParams(), anchor: '' };
@@ -841,17 +1010,19 @@
   function syncOverlay(params) {
     const prenda = params.get('prenda');
     const nota = params.get('nota');
+    const guardar = params.get('guardar');
     const panel = params.get('panel');
     let want = null;
     if (prenda && productById.has(prenda)) want = `prenda:${prenda}`;
     else if (nota && D.news.some((n) => n.id === nota)) want = `nota:${nota}`;
-    else if (panel === 'favoritos' || panel === 'buscar') want = `panel:${panel}`;
+    else if (guardar && sheetItems(guardar)) want = `guardar:${guardar}`;
+    else if (panel === 'favoritos') want = `panel:${panel}`;
     if (want === shownOverlay) return;
     if (!want) { closeOverlays(); return; }
-    if (prenda && want.startsWith('prenda:')) openProduct(prenda);
+    if (want.startsWith('prenda:')) openProduct(prenda);
     else if (want.startsWith('nota:')) openNews(nota);
-    else if (panel === 'favoritos') { renderDrawer(); openOverlay('#drawer'); }
-    else { openOverlay('#search', '#search-input'); renderSearch($('#search-input').value); }
+    else if (want.startsWith('guardar:')) openSaveSheet(guardar);
+    else { renderDrawer(); openOverlay('#drawer'); }
     shownOverlay = want;
   }
 
@@ -872,6 +1043,8 @@
     if (key === 'catalogo') {
       const cat = route.params.get('cat');
       state.catalog.cat = D.categories.some((c) => c.id === cat) ? cat : 'todo';
+      state.catalog.promo = route.params.get('promo') === '1';
+      state.catalog.q = (route.params.get('q') || '').slice(0, 60);
     }
     if (key === 'look') {
       const n = Number(route.params.get('semana'));
@@ -917,9 +1090,7 @@
 
     if ((el = hit('[data-action]'))) {
       const action = el.dataset.action;
-      if (action === 'open-search') {
-        showOverlay('panel', 'buscar');
-      } else if (action === 'open-favs') {
+      if (action === 'open-favs') {
         showOverlay('panel', 'favoritos');
       } else if (action === 'close-overlay') {
         hideOverlay();
@@ -931,11 +1102,16 @@
 
     if ((el = hit('[data-fav]'))) {
       const p = productById.get(el.dataset.fav);
-      toggleFav(p.id);
-      toast(state.favs.has(p.id) ? `Guardaste «${p.name}» en favoritos` : `Quitaste «${p.name}» de favoritos`);
+      if (state.favs.has(p.id)) {
+        removeFav(p.id);
+        toast(`Quitaste «${p.name}» de favoritos`);
+      } else {
+        showOverlay('guardar', p.id); // antes de guardarla, pregunta el talle
+      }
       return;
     }
-    if ((el = hit('[data-unfav]'))) { toggleFav(el.dataset.unfav, false); return; }
+    if ((el = hit('[data-modal-fav]'))) { modalFav(el.dataset.modalFav); return; }
+    if ((el = hit('[data-unfav]'))) { removeFav(el.dataset.unfav); return; }
     if ((el = hit('[data-consult]'))) { consult(el.dataset.consult, el.hasAttribute('data-with-size')); return; }
     if ((el = hit('[data-product]'))) { showOverlay('prenda', el.dataset.product); return; }
     if ((el = hit('[data-share]'))) { shareProduct(el.dataset.share); return; }
@@ -944,8 +1120,17 @@
       state.modalSize = el.dataset.size;
       $$('#modal [data-size]').forEach((b) => b.setAttribute('aria-pressed', String(b === el)));
       $('#size-hint').textContent = '';
+      renderModalFav();
       return;
     }
+    if ((el = hit('[data-pick]'))) {
+      const id = el.dataset.pick;
+      state.picks.set(id, el.dataset.pickSize);
+      $$(`#modal [data-pick="${id}"]`).forEach((b) => b.setAttribute('aria-pressed', String(b === el)));
+      $(`#pick-hint-${id}`).textContent = '';
+      return;
+    }
+    if (hit('[data-save-sheet]')) { saveSheet(); return; }
 
     if ((el = hit('[data-cat]'))) { state.catalog.cat = el.dataset.cat; updateCatalog(); return; }
     if (hit('[data-cat-more]')) { updateCatalog(true); return; }
@@ -955,9 +1140,15 @@
       updateCatalog();
       return;
     }
+    if (hit('[data-promo-filter]')) { state.catalog.promo = !state.catalog.promo; updateCatalog(); return; }
+    if (hit('[data-clear-search]')) {
+      state.catalog.q = '';
+      updateCatalog();
+      $('#cat-q').focus();
+      return;
+    }
     if (hit('[data-clear-filters]')) {
-      state.catalog.cat = 'todo';
-      state.catalog.color = null;
+      Object.assign(state.catalog, { cat: 'todo', color: null, promo: false, q: '' });
       updateCatalog();
       return;
     }
@@ -967,12 +1158,7 @@
       openWa(`Hola! Quiero consultar por el look "${L.title} ${L.titleEm}": ${L.items.map((i) => productById.get(i.id).name).join(', ')}.`);
       return;
     }
-    if ((el = hit('[data-save-look]'))) {
-      const L = D.looks[Number(el.dataset.saveLook)];
-      L.items.forEach((i) => toggleFav(i.id, true));
-      toast(`Guardaste las ${L.items.length} prendas del look en favoritos`);
-      return;
-    }
+    if ((el = hit('[data-save-look]'))) { showOverlay('guardar', `look-${el.dataset.saveLook}`); return; }
 
     if ((el = hit('[data-news-tag]'))) { state.newsTag = el.dataset.newsTag; updateNews(); return; }
     if ((el = hit('[data-news]'))) { showOverlay('nota', el.dataset.news); return; }
@@ -990,8 +1176,17 @@
     }
 
     if (hit('[data-consult-favs]')) {
-      const names = [...state.favs].map((id) => productById.get(id).name);
-      openWa(`Hola! Me interesan estas prendas: ${names.join(', ')}.`);
+      const missing = [...state.favs].find(([, size]) => !size);
+      if (missing) {
+        toast('Elegí el talle de cada prenda antes de consultar');
+        $(`[data-fav-size="${missing[0]}"]`)?.focus();
+        return;
+      }
+      const lines = [...state.favs].map(([id, size]) => {
+        const p = productById.get(id);
+        return `- ${p.name}, ${sizeLabel(size)} (${priceOf(p)}${p.promo ? ', en promo' : ''})`;
+      });
+      openWa(`Hola! Me interesan estas prendas:\n${lines.join('\n')}`);
       return;
     }
     if (hit('[data-clear-favs]')) {
@@ -1023,22 +1218,29 @@
   }));
 
   document.addEventListener('change', (e) => {
-    if (e.target.id === 'cat-sort') { state.catalog.sort = e.target.value; updateCatalog(); }
+    if (e.target.id === 'cat-sort') { state.catalog.sort = e.target.value; updateCatalog(); return; }
+    // Cambiar el talle de una prenda desde favoritos
+    const id = e.target.dataset && e.target.dataset.favSize;
+    if (id && e.target.value) {
+      setFav(id, e.target.value);
+      const select = $(`[data-fav-size="${id}"]`);
+      if (select) select.focus();
+    }
+  });
+
+  /* Buscador del catálogo: filtra mientras se escribe, junto con los demás filtros */
+  document.addEventListener('input', (e) => {
+    if (e.target.id === 'cat-q') { state.catalog.q = e.target.value.slice(0, 60); updateCatalog(); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.target.id === 'cat-q' && e.key === 'Enter') {
+      e.preventDefault();
+      e.target.blur(); // en el celular, baja el teclado para ver los resultados
+    }
   });
 
   document.addEventListener('submit', (e) => {
     if (e.target.id === 'reserve-form') { e.preventDefault(); submitReserve(e.target); }
-  });
-
-  const searchInput = $('#search-input');
-  searchInput.addEventListener('input', () => renderSearch(searchInput.value));
-  searchInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      // Sin esto, el mismo Enter «aprieta» el botón Cerrar de la ficha recién abierta
-      e.preventDefault();
-      const first = $('#search-results [data-product]');
-      if (first) showOverlay('prenda', first.dataset.product);
-    }
   });
 
   document.addEventListener('keydown', (e) => {

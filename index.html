@@ -53,9 +53,6 @@
       </nav>
 
       <div class="header-actions">
-        <button class="icon-btn" type="button" data-action="open-search" aria-label="Buscar prendas">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
-        </button>
         <button class="icon-btn" type="button" data-action="open-favs" aria-label="Favoritos" id="favs-btn">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 12.57 12 20l-7.5-7.43A5 5 0 1 1 12 6.01a5 5 0 1 1 7.5 6.56z"/></svg>
           <span class="badge-count" id="favs-count" hidden>0</span>
@@ -85,6 +82,7 @@
           <div>
             <span>CATÁLOGO</span>
             <a href="#/catalogo">Nuevos ingresos</a>
+            <a href="#/catalogo?promo=1">Promociones</a>
             <a href="#/look">Look semanal</a>
             <a href="#/catalogo?cat=accesorios">Accesorios</a>
           </div>
@@ -109,7 +107,7 @@
     </div>
   </footer>
 
-  <!-- Modal de producto / noticia -->
+  <!-- Modal de producto / noticia / «¿Qué talle?» -->
   <div class="overlay" id="modal" hidden>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" id="modal-panel"></div>
   </div>
@@ -126,21 +124,6 @@
       <div class="drawer__body" id="drawer-body"></div>
       <div class="drawer__foot" id="drawer-foot"></div>
     </aside>
-  </div>
-
-  <!-- Búsqueda -->
-  <div class="overlay search-overlay" id="search" hidden>
-    <div class="search" role="dialog" aria-modal="true" aria-label="Buscar prendas">
-      <div class="search__bar">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
-        <label class="visually-hidden" for="search-input">Buscar</label>
-        <input id="search-input" type="search" placeholder="Buscá remeras, vestidos, accesorios…" autocomplete="off">
-        <button class="icon-btn" type="button" data-action="close-overlay" aria-label="Cerrar búsqueda">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-        </button>
-      </div>
-      <div class="search__results" id="search-results" aria-live="polite"></div>
-    </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

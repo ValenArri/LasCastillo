@@ -17,17 +17,22 @@ npx serve .
 | `#/` | Portada: presentación y nuevos ingresos. El resto se abre desde el menú |
 | `#/novedades` | Novedades con filtro por tema y detalle en ventana |
 | `#/look` | Look semanal con puntos sobre la foto, lista de prendas y looks anteriores |
-| `#/catalogo` | Catálogo de 120 prendas con filtros por categoría y color, orden y ficha de cada prenda. Se muestran de a 24, con un botón «Ver más prendas» |
+| `#/catalogo` | Catálogo de 122 prendas con buscador y filtros por categoría, color y promociones, que se aplican mientras elegís. Se ordena por novedad, precio o nombre, y cada prenda tiene su ficha. Se muestran de a 24, con un botón «Ver más prendas» |
 | `#/cafe` | Carta del café por secciones y reserva de mesa, que se envía por WhatsApp |
 | `#/local` | Dirección, horarios, contacto, mapa y pasos para comprar |
 
 En todas las páginas también se puede:
 
-- Guardar prendas en **favoritos**. Quedan guardadas en el navegador y se ven en el panel del corazón.
-- **Buscar** prendas por nombre, categoría o color.
+- Guardar prendas en **favoritos** con su talle. Al tocar el corazón de una prenda, primero pregunta el talle; las que no tienen talles llevan «Talle único», que también se elige. El talle se puede cambiar desde el panel del corazón, y todo queda guardado en el navegador.
 - **Consultar por WhatsApp**. Abre el chat de la tienda (+54 9 11 7600-8972) con el mensaje ya escrito: la prenda, el talle elegido, el precio y el link de la prenda. También funciona con un look completo o con todos los favoritos. El número está en `js/data.js`, en `whatsappNumber`.
 - **Compartir una prenda**. Cada prenda tiene su propio link, por ejemplo `#/catalogo?prenda=jean`, que abre el catálogo con su ficha. El botón Compartir de la ficha lo manda por las apps del celular, o lo copia en la compu. Las novedades y los looks anteriores también tienen link propio.
-- **Volver con Atrás**. La ficha, una novedad, los favoritos y la búsqueda se cierran con el botón Atrás del celular, sin salir de la página.
+- **Volver con Atrás**. La ficha, una novedad, la elección de talle y los favoritos se cierran con el botón Atrás del celular, sin salir de la página.
+
+## Buscador, filtros y promociones
+
+El buscador está en el catálogo, junto a los filtros: busca por nombre, categoría y color, y cada palabra suma (`vestido rojo` trae los vestidos rojos). Se combina con la categoría, el color y el botón **Promociones**, y el catálogo se actualiza mientras escribís o elegís. Los filtros quedan en el link, por ejemplo `#/catalogo?cat=vestidos&promo=1&q=rojo`.
+
+Para poner una prenda en promoción, sumale `promo: 20` en `js/data.js` (20 es el porcentaje de descuento). Aparece con la burbuja azul «Promo −20%», el precio con descuento y el anterior tachado. El orden por precio usa el precio con descuento.
 
 En el celular el catálogo se ve de a dos columnas y los filtros van en una fila que se desliza de costado.
 
@@ -47,9 +52,9 @@ assets/img/       Fotos del local y del café, íconos de la pestaña (icono-*.p
 
 ## Qué es real y qué es de muestra
 
-**Real**, de la tienda de WhatsApp de Las Castillo: las seis primeras prendas del catálogo, con su foto y su precio. Son la camisa militar, la camisa broderie, el vestido mangas estampado, la campera de encaje, la musculosa y el jean. También son reales las fotos del local y del café, la carta del Coffee Club y los datos del local: dirección, horarios y WhatsApp, sacados del perfil de empresa de WhatsApp. El café abre en el mismo horario que la tienda, de lunes a sábado de 9 a 19 h; las reservas se pueden pedir hasta las 18:30.
+**Real**: las ocho primeras prendas del catálogo, con su foto y su precio. La campera militar roja y el pantalón palazzo blanco los pasó la tienda, junto con la foto del look de esta semana; al palazzo se le puso un fondo marrón claro para que se vea la prenda. Las otras seis son de la tienda de WhatsApp de Las Castillo: la camisa militar, la camisa broderie, el vestido mangas estampado, la campera de encaje, la musculosa y el jean. También son reales las fotos del local y del café, la carta del Coffee Club y los datos del local: dirección, horarios y WhatsApp, sacados del perfil de empresa de WhatsApp. El café abre en el mismo horario que la tienda, de lunes a sábado de 9 a 19 h; las reservas se pueden pedir hasta las 18:30.
 
-**De muestra**, para presentar la propuesta: las otras 114 prendas, las fotos de los tres looks y la de los croissants de las novedades. En `js/data.js` esas prendas llevan `example: true`. Sus precios son de referencia, en el mismo rango que los reales. Las fechas de las novedades también son de ejemplo. Las fotos son de [Unsplash](https://unsplash.com/license), que permite usarlas gratis y sin atribución:
+**De muestra**, para presentar la propuesta: las otras 114 prendas, las fotos de los tres looks anteriores y la de los croissants de las novedades. En `js/data.js` esas prendas llevan `example: true`. Sus precios son de referencia, en el mismo rango que los reales, y también son de muestra las 14 promociones. Las fechas de las novedades también son de ejemplo. Las fotos son de [Unsplash](https://unsplash.com/license), que permite usarlas gratis y sin atribución:
 
 | Archivo | Foto original |
 | --- | --- |
@@ -169,6 +174,7 @@ Para cambiar una prenda de muestra por una real, reemplazá su foto en `assets/i
 
 ## Para completar
 
-- Los talles de las seis prendas reales: por ahora dicen «Consultá talles», salvo el jean, que va del 38 al 50.
+- Los talles de las seis prendas de la tienda de WhatsApp: por ahora cinco dicen «Talle único»; el jean va del 38 al 50.
+- Fotos más grandes de la campera militar y del look de esta semana: las de ahora son capturas chicas y se ven un poco borrosas.
 - El número de WhatsApp de las reservas del café: por ahora es el de la tienda. Se cambia en `js/data.js`, en `cafeWhatsappNumber`.
 - La dirección donde se publique la página. La vista previa al compartir el link necesita direcciones completas: `og:url` y `og:image`, en `index.html`, apuntan a `https://valenarri.github.io/LasCastillo/`. Si se publica en otro lado, hay que cambiarlas.
