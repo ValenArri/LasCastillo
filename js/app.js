@@ -1165,6 +1165,16 @@
     syncOverlay(route.params);
   }
 
+  /* ---------- Demo de temporada: Navidad ----------
+     El botón «Demo Navidad» pone y saca la decoración (guirnalda de luces, nieve, gorro en el logo,
+     moño en la foto de portada y mensaje de fiestas). Todo está en el CSS, bajo html.is-xmas;
+     para otra fecha alcanza con otra clase y sus estilos. No se guarda: al recargar vuelve la de siempre. */
+  function setXmas(on) {
+    document.documentElement.classList.toggle('is-xmas', on);
+    $('.xmas-btn').setAttribute('aria-pressed', String(on));
+    toast(on ? 'Así se vería la página para las fiestas' : 'Volvió la página de siempre');
+  }
+
   /* ---------- Menú mobile ---------- */
 
   function setMenu(open) {
@@ -1191,6 +1201,8 @@
         hideOverlay();
       } else if (action === 'toggle-menu') {
         setMenu(!$('#nav').classList.contains('is-open'));
+      } else if (action === 'xmas') {
+        setXmas(el.getAttribute('aria-pressed') !== 'true');
       }
       return;
     }

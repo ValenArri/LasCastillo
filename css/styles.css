@@ -307,16 +307,23 @@ button { font-family: inherit; color: inherit; }
 /* ---------- Barra de anuncio + header ---------- */
 
 .announce {
+  position: relative;
   background: var(--ink);
   color: var(--bg);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px calc(var(--pad) + 150px); /* lugar para el botón de la demo sin descentrar el mensaje */
+  font-size: 14px;
+  text-align: center;
+}
+.announce__msg {
+  margin: 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   align-items: center;
   gap: 8px 16px;
-  padding: 10px 24px;
-  font-size: 14px;
-  text-align: center;
 }
 .announce a { color: var(--bg); text-underline-offset: 3px; }
 
@@ -378,6 +385,170 @@ button { font-family: inherit; color: inherit; }
   .nav.is-open { display: flex; }
   .nav a { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
   .nav a[aria-current="page"] { border-bottom-color: var(--line); color: var(--accent); }
+}
+
+/* ---------- Demo de temporada: Navidad ----------
+   El botón «Demo Navidad» pone la clase is-xmas en <html>. Todo lo de acá abajo se ve solo con esa
+   clase: franjas a rayas, mensaje de fiestas, guirnalda de luces bajo el encabezado, gorro en el
+   logo, moño en la foto de portada y nieve. La página de siempre no cambia. */
+
+:root {
+  --xmas-red: #C8322E;
+  --xmas-green: #2F6B45;
+  --xmas-gold: #E3B04B;
+}
+
+.xmas-btn {
+  position: absolute;
+  right: var(--pad);
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 1px solid rgba(246, 244, 241, .45);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bg);
+  font-size: 12px;
+  letter-spacing: .03em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
+.xmas-btn:hover { border-color: var(--bg); }
+.xmas-btn:focus-visible { outline-color: var(--bg); }
+.xmas-btn[aria-pressed="true"] { background: var(--xmas-red); border-color: var(--xmas-red); color: var(--white); }
+
+.announce__msg--xmas,
+.xmas-lights,
+.xmas-snow { display: none; }
+.is-xmas .announce__msg { display: none; }
+.is-xmas .announce__msg--xmas { display: flex; }
+
+/* Franjas de arriba y del pie: rayas de bastón de caramelo */
+.is-xmas .stripe { background: repeating-linear-gradient(-45deg, var(--xmas-red) 0 7px, var(--white) 7px 14px); }
+
+/* Guirnalda de luces colgando del encabezado (sigue al bajar, como el encabezado).
+   El cable es el fondo; cada color de foco es una capa que titila a su ritmo. */
+.is-xmas .xmas-lights {
+  display: block;
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 3px);
+  height: 34px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='34'%3E%3Cpath d='M0 3Q28 17 56 3T112 3T168 3' fill='none' stroke='%233A3A2E' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x left top / 168px 34px;
+}
+.xmas-lights::before,
+.xmas-lights::after,
+.xmas-lights span {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-repeat: repeat-x;
+  background-position: left top;
+  background-size: 168px 34px;
+}
+.xmas-lights::before {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='34'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23E5463F' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%23E5463F' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='28' cy='20' r='13' fill='url(%23g)'/%3E%3Crect x='25.5' y='9' width='5' height='4.5' rx='1' fill='%236B6257'/%3E%3Cellipse cx='28' cy='19.5' rx='4.2' ry='6.2' fill='%23C8322E'/%3E%3Cellipse cx='26.6' cy='17.5' rx='1.2' ry='2.2' fill='%23fff' fill-opacity='.6'/%3E%3C/svg%3E");
+  animation: twinkle 1.6s ease-in-out infinite alternate;
+}
+.xmas-lights span {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='34'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23F2C45A' stop-opacity='.65'/%3E%3Cstop offset='1' stop-color='%23F2C45A' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='84' cy='20' r='13' fill='url(%23g)'/%3E%3Crect x='81.5' y='9' width='5' height='4.5' rx='1' fill='%236B6257'/%3E%3Cellipse cx='84' cy='19.5' rx='4.2' ry='6.2' fill='%23E3B04B'/%3E%3Cellipse cx='82.6' cy='17.5' rx='1.2' ry='2.2' fill='%23fff' fill-opacity='.7'/%3E%3C/svg%3E");
+  animation: twinkle 2.2s .4s ease-in-out infinite alternate;
+}
+.xmas-lights::after {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='34'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%234FA36B' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%234FA36B' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='140' cy='20' r='13' fill='url(%23g)'/%3E%3Crect x='137.5' y='9' width='5' height='4.5' rx='1' fill='%236B6257'/%3E%3Cellipse cx='140' cy='19.5' rx='4.2' ry='6.2' fill='%232F6B45'/%3E%3Cellipse cx='138.6' cy='17.5' rx='1.2' ry='2.2' fill='%23fff' fill-opacity='.55'/%3E%3C/svg%3E");
+  animation: twinkle 1.9s .9s ease-in-out infinite alternate;
+}
+@keyframes twinkle { to { opacity: .3; } }
+
+/* Gorro de Papá Noel sobre la L del logo */
+.logo { position: relative; }
+.is-xmas .logo::before {
+  content: "";
+  position: absolute;
+  left: -11px;
+  top: -16px;
+  width: 30px;
+  height: 26px;
+  transform: rotate(-16deg);
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M5 26C7 15 14 6 25 5c6 0 10 3 11 8-4-2-8-1-9 3 0 4 1 7 3 10z' fill='%23C8322E'/%3E%3Crect x='2' y='23' width='31' height='8' rx='4' fill='%23fff' stroke='%23DCD6CE'/%3E%3Ccircle cx='35' cy='14' r='4.5' fill='%23fff' stroke='%23DCD6CE'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* Moño rojo arriba de la foto de portada (inicio y café) */
+.is-xmas .hero__media::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: -30px;
+  left: 50%;
+  width: 100px;
+  height: 70px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  filter: drop-shadow(0 6px 8px rgba(31, 28, 26, .2));
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 70'%3E%3Cpath d='M46 34 32 66l8-4 4 8 8-34zM54 34l14 32-8-4-4 8-8-34z' fill='%23A62824'/%3E%3Cpath d='M50 30C38 10 14 2 8 14s14 22 42 18zM50 30c12-20 36-28 42-16S78 36 50 32z' fill='%23C8322E'/%3E%3Cpath d='M50 31c-12-11-28-15-34-11 8 6 22 10 34 11zM50 31c12-11 28-15 34-11-8 6-22 10-34 11z' fill='%23A62824' fill-opacity='.55'/%3E%3Crect x='43' y='23' width='14' height='15' rx='5' fill='%23B02C27'/%3E%3C/svg%3E") no-repeat center / contain;
+}
+
+/* Nieve: dos capas (lejos y cerca) que caen a distinta velocidad. Los copos llevan un borde
+   apenas marcado para que se vean también sobre el fondo crema. */
+.is-xmas .xmas-snow {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 35;
+  overflow: hidden;
+  pointer-events: none;
+}
+.xmas-snow::before,
+.xmas-snow::after {
+  content: "";
+  position: absolute;
+  left: -20px;
+  right: -20px;
+}
+.xmas-snow::before {
+  top: -170px;
+  height: calc(100% + 170px);
+  background-size: 170px 170px;
+  background-image:
+    radial-gradient(circle 2px at 15px 80px, #fff 0 60%, rgba(110, 100, 90, .2) 80%, transparent),
+    radial-gradient(circle 1.6px at 60px 20px, #fff 0 60%, rgba(110, 100, 90, .2) 80%, transparent),
+    radial-gradient(circle 2px at 110px 120px, #fff 0 60%, rgba(110, 100, 90, .2) 80%, transparent),
+    radial-gradient(circle 1.6px at 150px 50px, #fff 0 60%, rgba(110, 100, 90, .2) 80%, transparent),
+    radial-gradient(circle 1.8px at 40px 150px, #fff 0 60%, rgba(110, 100, 90, .2) 80%, transparent),
+    radial-gradient(circle 1.6px at 130px 160px, #fff 0 60%, rgba(110, 100, 90, .2) 80%, transparent);
+  animation: snow-far 13s linear infinite, snow-sway 6s ease-in-out infinite alternate;
+}
+.xmas-snow::after {
+  top: -260px;
+  height: calc(100% + 260px);
+  background-size: 260px 260px;
+  background-image:
+    radial-gradient(circle 3.2px at 20px 30px, #fff 0 62%, rgba(110, 100, 90, .2) 82%, transparent),
+    radial-gradient(circle 2.6px at 95px 140px, #fff 0 62%, rgba(110, 100, 90, .2) 82%, transparent),
+    radial-gradient(circle 3.6px at 175px 62px, #fff 0 62%, rgba(110, 100, 90, .2) 82%, transparent),
+    radial-gradient(circle 2.6px at 225px 195px, #fff 0 62%, rgba(110, 100, 90, .2) 82%, transparent),
+    radial-gradient(circle 3px at 60px 215px, #fff 0 62%, rgba(110, 100, 90, .2) 82%, transparent);
+  animation: snow-near 9s linear infinite, snow-sway 4.5s ease-in-out infinite alternate-reverse;
+}
+@keyframes snow-far { to { transform: translateY(170px); } }
+@keyframes snow-near { to { transform: translateY(260px); } }
+@keyframes snow-sway { from { translate: -10px 0; } to { translate: 10px 0; } }
+@media (prefers-reduced-motion: reduce) { .is-xmas .xmas-snow { display: none; } }
+
+@media (max-width: 640px) {
+  /* En el celular el mensaje va a la izquierda y el botón al lado, sin taparse */
+  .announce { justify-content: space-between; gap: 12px; padding: 8px var(--pad); text-align: left; font-size: 13px; }
+  .announce__msg { justify-content: flex-start; gap: 2px 12px; }
+  .xmas-btn { position: static; transform: none; flex-shrink: 0; }
+  .is-xmas .logo::before { left: -9px; top: -13px; width: 24px; height: 21px; }
+  .is-xmas .hero__media::before { top: -24px; width: 80px; height: 56px; }
 }
 
 /* ---------- Vistas ---------- */
