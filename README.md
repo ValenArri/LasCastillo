@@ -23,10 +23,10 @@ npx serve .
 
 En todas las páginas también se puede:
 
-- Guardar prendas en **favoritos** con su talle. Al tocar el corazón de una prenda, primero pregunta el talle; las que no tienen talles llevan «Talle único», que también se elige. El talle se puede cambiar desde el panel del corazón, y todo queda guardado en el navegador.
-- **Consultar por WhatsApp**. Abre el chat de la tienda (+54 9 11 7600-8972) con el mensaje ya escrito: la prenda, el talle elegido, el precio y el link de la prenda. También funciona con un look completo o con todos los favoritos. El número está en `js/data.js`, en `whatsappNumber`.
+- Guardar prendas en **favoritos** con su talle. Al tocar el corazón de una prenda, primero pregunta el talle; las que no tienen talles llevan «Talle único», que también se elige. Las prendas cuya foto muestra el mismo modelo en varios colores piden además el color. El talle y el color se pueden cambiar desde el panel del corazón, y todo queda guardado en el navegador.
+- **Consultar por WhatsApp**. Abre el chat de la tienda (+54 9 11 7600-8972) con el mensaje ya escrito: la prenda, el talle y el color elegidos, el precio y el link de la prenda. También funciona con un look completo o con todos los favoritos; con los favoritos manda el detalle de cada prenda (color, talle y precio) y el total. El número está en `js/data.js`, en `whatsappNumber`.
 - **Compartir una prenda**. Cada prenda tiene su propio link, por ejemplo `#/catalogo?prenda=jean`, que abre el catálogo con su ficha. El botón Compartir de la ficha lo manda por las apps del celular, o lo copia en la compu. Las novedades y los looks anteriores también tienen link propio.
-- **Volver con Atrás**. La ficha, una novedad, la elección de talle y los favoritos se cierran con el botón Atrás del celular, sin salir de la página.
+- **Volver con Atrás**. La ficha, una novedad, la elección de talle y color y los favoritos se cierran con el botón Atrás del celular, sin salir de la página.
 
 ## Buscador, filtros y promociones
 
@@ -54,7 +54,7 @@ assets/img/       Fotos del local y del café, íconos de la pestaña (icono-*.p
 
 **Real**: las ocho primeras prendas del catálogo, con su foto y su precio. La campera Napoleón y el pantalón palazzo blanco los pasó la tienda, junto con la foto del look de esta semana; al palazzo se le puso un fondo marrón claro para que se vea la prenda. Las otras seis son de la tienda de WhatsApp de Las Castillo: la camisa militar, la camisa broderie, el vestido mangas estampado, la campera de encaje, la musculosa y el jean. También son reales las fotos del local y del café, la carta del Coffee Club y los datos del local: dirección, horarios y WhatsApp, sacados del perfil de empresa de WhatsApp. El café abre en el mismo horario que la tienda, de lunes a sábado de 9 a 19 h; las reservas se pueden pedir hasta las 18:30.
 
-**De muestra**, para presentar la propuesta: las otras 114 prendas, las fotos de los tres looks anteriores y la de los croissants de las novedades. En `js/data.js` esas prendas llevan `example: true`. Sus precios son de referencia, en el mismo rango que los reales, y también son de muestra las 14 promociones. Las fechas de las novedades también son de ejemplo. Las fotos son de [Unsplash](https://unsplash.com/license), que permite usarlas gratis y sin atribución:
+**De muestra**, para presentar la propuesta: las otras 114 prendas, la foto del look anterior y la de los croissants de las novedades. En `js/data.js` esas prendas llevan `example: true`. Sus precios son de referencia, en el mismo rango que los reales, y también son de muestra las 14 promociones. Las fechas de las novedades también son de ejemplo. Las fotos son de [Unsplash](https://unsplash.com/license), que permite usarlas gratis y sin atribución:
 
 | Archivo | Foto original |
 | --- | --- |
@@ -66,9 +66,9 @@ assets/img/       Fotos del local y del café, íconos de la pestaña (icono-*.p
 | `productos/campera-bomber.jpg` | `images.unsplash.com/photo-1591047139829-d91aecb6caea` |
 | `productos/pantalon-cargo.jpg` | `images.unsplash.com/photo-1594633312681-425c7b97ccd1` |
 | `productos/vestido-largo.jpg` | `images.unsplash.com/photo-1605763240000-7e93b172d754` |
-| `productos/vestido-floral.jpg`, `looks/flores-rosas.jpg` | `images.unsplash.com/photo-1581044777550-4cfa60707c03` |
+| `productos/vestido-floral.jpg` | `images.unsplash.com/photo-1581044777550-4cfa60707c03` |
 | `productos/vestido-tejido.jpg`, `productos/cartera-croco.jpg`, `looks/tejido-crudo.jpg` | `images.unsplash.com/photo-1594633313593-bab3825d0caf` |
-| `productos/cardigan-tejido.jpg`, `looks/jean-tejido.jpg` | `images.unsplash.com/photo-1516762689617-e1cffcef479d` |
+| `productos/cardigan-tejido.jpg` | `images.unsplash.com/photo-1516762689617-e1cffcef479d` |
 | `productos/collar-perla.jpg` | `images.unsplash.com/photo-1611085583191-a3b181a88401` |
 | `productos/aros-argolla.jpg` | `images.unsplash.com/photo-1617038220319-276d3cfab638` |
 | `novedades/croissants.jpg` | `images.unsplash.com/photo-1530610476181-d83430b64dcd` |
@@ -170,11 +170,12 @@ Algunas fotos dan más de una prenda: se recortó cada una por separado.
 
 </details>
 
-Para cambiar una prenda de muestra por una real, reemplazá su foto en `assets/img/productos/` y actualizá su nombre, precio, talles y descripción en `js/data.js`. Después sacale el `example: true`.
+Para cambiar una prenda de muestra por una real, reemplazá su foto en `assets/img/productos/` y actualizá su nombre, precio, talles y descripción en `js/data.js`. Después sacale el `example: true`. Si la foto muestra el mismo modelo en varios colores, poné esos colores en `colors` y sumale `colorChoice: true`, así la ficha pide elegir el color además del talle.
 
 ## Para completar
 
 - Los talles de las seis prendas de la tienda de WhatsApp: por ahora cinco dicen «Talle único»; el jean va del 38 al 50.
-- Fotos más grandes de la campera Napoleón y del look de esta semana: las de ahora son capturas chicas y se ven un poco borrosas.
+- Una foto más grande de la campera Napoleón: la de ahora es una captura chica y se ve un poco borrosa.
+- El segundo lavado del jean: la foto muestra dos, y por ahora figuran como celeste y gris.
 - El número de WhatsApp de las reservas del café: por ahora es el de la tienda. Se cambia en `js/data.js`, en `cafeWhatsappNumber`.
 - La dirección donde se publique la página. La vista previa al compartir el link necesita direcciones completas: `og:url` y `og:image`, en `index.html`, apuntan a `https://valenarri.github.io/LasCastillo/`. Si se publica en otro lado, hay que cambiarlas.

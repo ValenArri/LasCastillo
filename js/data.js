@@ -37,7 +37,8 @@ window.LC = {
   ],
 
   colors: [
-    { id: 'blanco', label: 'Blanco y crudo', hex: '#FFFFFF' },
+    // label es el nombre del filtro; name, si está, el de una prenda (ficha, favoritos, WhatsApp)
+    { id: 'blanco', label: 'Blanco y crudo', name: 'Blanco', hex: '#FFFFFF' },
     { id: 'mostaza', label: 'Mostaza', hex: '#D6A23E' },
     { id: 'terracota', label: 'Terracota', hex: '#B65A40' },
     { id: 'rosa', label: 'Rosa', hex: '#E3A9AE' },
@@ -60,6 +61,8 @@ window.LC = {
      (licencia libre) y precios de referencia. Se reemplazan por prendas reales.
      Todas tienen talles para elegir; si una no tiene, lleva sizes: ['Talle único'].
      sizesLabel resume la lista en la tarjeta (por ejemplo «36 al 44»).
+     colorChoice: true es para las que vienen en varios colores (la foto muestra el mismo modelo
+     en colores distintos): además del talle, se elige uno de sus colors.
      promo: 20 la pone en promoción con un 20 % de descuento: muestra la burbuja azul,
      el precio con descuento y el anterior tachado. Las promociones de ahora son de muestra. */
   products: [
@@ -80,7 +83,7 @@ window.LC = {
     {
       id: 'camisa-militar', name: 'Camisa militar', cat: 'blusas',
       image: 'assets/img/productos/camisa-militar.jpg', tint: '#C1B7A9',
-      colors: ['verde', 'marron'], sizes: ['Talle único'], price: 35000,
+      colors: ['verde', 'marron'], colorChoice: true, sizes: ['Talle único'], price: 35000,
       badge: 'Nuevo', isNew: true, order: 3,
       desc: 'Estampa camuflada, cuello camisa y botones. Viene en verde y en marrón.'
     },
@@ -94,7 +97,7 @@ window.LC = {
     {
       id: 'vestido-mangas-estampado', name: 'Vestido mangas estampado', cat: 'vestidos',
       image: 'assets/img/productos/vestido-mangas-estampado.jpg', tint: '#B3AFB1',
-      colors: ['terracota', 'negro'], sizes: ['Talle único'], price: 35000,
+      colors: ['terracota', 'negro'], colorChoice: true, sizes: ['Talle único'], price: 35000,
       badge: 'Nuevo', isNew: true, order: 5,
       desc: 'Suelto, con mangas cortas y estampa paisley. Viene en terracota y en negro.'
     },
@@ -108,16 +111,16 @@ window.LC = {
     {
       id: 'musculosa', name: 'Musculosa', cat: 'remeras',
       image: 'assets/img/productos/musculosa.jpg', tint: '#C4B8AA',
-      colors: ['gris', 'celeste'], sizes: ['Talle único'], price: 30000,
+      colors: ['gris', 'celeste'], colorChoice: true, sizes: ['Talle único'], price: 30000,
       badge: 'Nuevo', isNew: true, order: 7,
       desc: 'Cuello fruncido con elástico. Viene lisa y a rayas finas, en tonos claros.'
     },
     {
       id: 'jean', name: 'Jean', cat: 'pantalones',
       image: 'assets/img/productos/jean.jpg', tint: '#CCC6BF',
-      colors: ['celeste'], sizes: ['38', '40', '42', '44', '46', '48', '50'], sizesLabel: '38 al 50', price: 35000,
+      colors: ['celeste', 'gris'], colorChoice: true, sizes: ['38', '40', '42', '44', '46', '48', '50'], sizesLabel: '38 al 50', price: 35000,
       badge: 'Nuevo', isNew: true, order: 8,
-      desc: 'Pierna ancha, en dos lavados. Talles del 38 al 50.'
+      desc: 'Pierna ancha, en dos lavados: celeste y gris. Talles del 38 al 50.'
     },
     {
       id: 'blusa-bordada', name: 'Blusa bordada', cat: 'blusas', example: true,
@@ -214,7 +217,7 @@ window.LC = {
     {
       id: 'musculosa-modal', name: 'Musculosa de modal', cat: 'remeras', example: true,
       image: 'assets/img/productos/musculosa-modal.jpg', tint: '#CDCDCD',
-      colors: ['negro', 'gris', 'blanco'], sizes: ['S', 'M', 'L', 'XL'], price: 15000, order: 24,
+      colors: ['negro', 'gris', 'blanco'], colorChoice: true, sizes: ['S', 'M', 'L', 'XL'], price: 15000, order: 24,
       desc: 'Breteles finos y tela suave. Viene en negro, gris y blanco.'
     },
     {
@@ -310,7 +313,7 @@ window.LC = {
     {
       id: 'chomba-pique', name: 'Chomba de piqué', cat: 'remeras', example: true,
       image: 'assets/img/productos/chomba-pique.jpg', tint: '#BFB9B0',
-      colors: ['terracota', 'verde', 'gris'], sizes: ['S', 'M', 'L', 'XL'], price: 22000, promo: 20, order: 40,
+      colors: ['terracota', 'verde', 'gris'], colorChoice: true, sizes: ['S', 'M', 'L', 'XL'], price: 22000, promo: 20, order: 40,
       desc: 'Piqué de algodón con cuello. En coral, verde y gris.'
     },
     {
@@ -816,13 +819,13 @@ window.LC = {
      Las fotos de los looks son de Unsplash, de muestra para la propuesta. */
   looks: [
     {
-      id: 'look-rojo', week: 'Esta semana', tint: '#D9CFC4',
-      image: 'assets/img/looks/rojo-palazzo.jpg', alt: 'Campera Napoleón roja con top negro, pantalón palazzo blanco y un café para llevar, en la vereda',
+      id: 'look-rojo', week: 'Esta semana', tint: '#D9CFC4', tall: true,
+      image: 'assets/img/looks/napoleon-palazzo.jpg', alt: 'Campera Napoleón roja con top negro, pantalón palazzo blanco y un café para llevar, en la vereda',
       title: 'Rojo militar,', titleEm: 'con palazzo blanco',
       text: 'Campera Napoleón roja y pantalón palazzo blanco, para un día de sol. Llevate el look completo o la prenda que más te guste.',
       items: [
-        { id: 'campera-napoleon', x: 63, y: 38 },
-        { id: 'pantalon-palazzo-blanco', x: 53, y: 77 }
+        { id: 'campera-napoleon', x: 24, y: 45 },
+        { id: 'pantalon-palazzo-blanco', x: 52, y: 78 }
       ]
     },
     {
@@ -835,31 +838,11 @@ window.LC = {
         { id: 'cartera-croco', x: 56, y: 62 }
       ]
     },
-    {
-      id: 'look-jean', week: 'Hace dos semanas', tint: '#E3E1DD',
-      image: 'assets/img/looks/jean-tejido.jpg', alt: 'Jean, cárdigan tejido en crudo y botitas sobre una sábana blanca',
-      title: 'Jean y tejido,', titleEm: 'para las noches frescas',
-      text: 'Jean de pierna ancha con un cárdigan tejido en crudo. Abrigado, sin pasar calor.',
-      items: [
-        { id: 'cardigan-tejido', x: 70, y: 24 },
-        { id: 'jean', x: 30, y: 30 }
-      ]
-    },
-    {
-      id: 'look-flores', week: 'Hace tres semanas', tint: '#C9BEB9',
-      image: 'assets/img/looks/flores-rosas.jpg', alt: 'Vestido rosa con volados y aros argolla, en un campo',
-      title: 'Flores rosas', titleEm: 'para el fin de semana',
-      text: 'Vestido floral con hombros descubiertos y aros argolla. Para un fin de semana al aire libre.',
-      items: [
-        { id: 'aros-argolla', x: 60, y: 30 },
-        { id: 'vestido-floral', x: 44, y: 72 }
-      ]
-    }
   ],
 
   news: [
     {
-      id: 'look-rojo', tag: 'Looks', date: '14 dic', image: 'assets/img/looks/rojo-palazzo.jpg',
+      id: 'look-rojo', tag: 'Looks', date: '14 dic', image: 'assets/img/looks/napoleon-palazzo.jpg',
       alt: 'Campera Napoleón roja con top negro y pantalón palazzo blanco',
       title: 'Nuevo look de la semana',
       excerpt: 'Campera Napoleón roja con palazzo blanco. Mirá cómo combinarlo.',
@@ -875,28 +858,12 @@ window.LC = {
       cta: { label: 'Ver la carta del café', href: '#/cafe' }
     },
     {
-      id: 'jeans', tag: 'Ingresos', date: '11 dic', image: 'assets/img/productos/jean.jpg',
-      alt: 'Dos jeans de pierna ancha en distintos lavados',
-      title: 'Jeans del 38 al 50',
-      excerpt: 'Llegaron los jeans de pierna ancha, en dos lavados.',
-      body: ['Llegaron los jeans de pierna ancha, en dos lavados: uno más gastado y otro bien clarito.', 'Hay talles del 38 al 50. Pasá a probártelos o consultanos por WhatsApp.'],
-      cta: { label: 'Ver el jean', href: '#/catalogo?cat=pantalones' }
-    },
-    {
       id: 'nuevo-look', tag: 'Looks', date: '9 dic', image: 'assets/img/looks/tejido-crudo.jpg',
       alt: 'Vestido tejido en crudo con una cartera croco marrón',
       title: 'Nuevo look de la semana',
       excerpt: 'Tejido crudo con cartera croco. Mirá cómo combinarlo.',
       body: ['Esta semana elegimos un vestido tejido en crudo con una cartera croco marrón.', 'Podés llevarte el look completo o la prenda que más te guste.'],
       cta: { label: 'Ver el look', href: '#/look?semana=1' }
-    },
-    {
-      id: 'broderie', tag: 'Ingresos', date: '6 dic', image: 'assets/img/productos/camisa-broderie.jpg',
-      alt: 'Dos camisas broderie en tono mostaza colgadas en percheros de madera',
-      title: 'Llegaron las camisas broderie',
-      excerpt: 'Broderie calado en mostaza, con volados en los hombros.',
-      body: ['Llegaron las camisas broderie en tono mostaza: sin mangas, con volados en los hombros y cuello camisa.', 'Quedan lindas con un jean o con un pantalón claro.'],
-      cta: { label: 'Ver camisas y blusas', href: '#/catalogo?cat=blusas' }
     },
     {
       id: 'nuevo-coffee-club', tag: 'Café', date: '3 dic', image: 'assets/img/novedades/croissants.jpg',
@@ -906,17 +873,9 @@ window.LC = {
       body: ['Sumamos almuerzos a la carta: solomillo a la criolla, chow mien de carne, pastel de papas, pollo al verdeo y wrap de bondiola, con puré o papas rústicas.', 'Y en el bakery: croissant clásico y de jamón y queso, roll de canela, chipá y el café pink Barbie.'],
       cta: { label: 'Ver la carta', href: '#/cafe#carta' }
     },
-    {
-      id: 'accesorios', tag: 'Ingresos', date: '28 nov', image: 'assets/img/productos/aros-argolla.jpg',
-      alt: 'Aros argolla dorados apoyados junto a un caracol',
-      title: 'Accesorios dorados',
-      excerpt: 'Argollas trenzadas, collares con perla y carteras para completar el look.',
-      body: ['Sumamos accesorios dorados: argollas trenzadas y collares de cadena fina con perla.', 'Y una cartera croco marrón que combina con todo.'],
-      cta: { label: 'Ver accesorios', href: '#/catalogo?cat=accesorios' }
-    }
   ],
 
-  newsTags: ['Todas', 'Ingresos', 'Looks', 'En el local', 'Café'],
+  newsTags: ['Todas', 'Looks', 'En el local', 'Café'],
 
   /* Carta de Las Castillo Coffee Club.
      Cada pestaña tiene grupos; cada producto lleva price (un precio)
