@@ -42,6 +42,10 @@
   const colorName = (id) => colorTitle(id).toLowerCase();
   const variantText = (p, v) => [v.size && sizeLabel(v.size), needsColor(p) && v.color && colorName(v.color)].filter(Boolean).join(', ');
   const isComplete = (p, v) => !!(v && v.size && (!needsColor(p) || v.color));
+  /* Lo que no se elige porque hay uno solo: el talle de las prendas de un solo talle y el color
+     de las que no vienen en varios colores («Blanco y azul» si es estampada o rayada) */
+  const onlySize = (p) => (p.sizes.length === 1 ? p.sizes[0] : null);
+  const colorsText = (p) => p.colors.map((c, i) => (i ? colorName(c) : colorTitle(c))).join(' y ');
   const sameVariant = (a, b) => a.size === b.size && (a.color || null) === (b.color || null);
   /* Qué falta elegir: «el talle», «el color» o «el talle y el color» */
   const missingText = (p, v) => {
@@ -164,10 +168,8 @@
   const openWa = (msg, number) => window.open(waUrl(msg, number), '_blank', 'noopener');
   const WA_HELLO = 'Hola! Les escribo desde la página de Las Castillo.';
 
-  /* Link de una prenda: abre el catálogo con su ficha. Lo usan el botón Compartir y la consulta
-     por WhatsApp, así la tienda ve qué prenda es. Si la página se abre como archivo, no hay link. */
+  /* Link de una prenda para el botón Compartir: abre el catálogo con su ficha */
   const productLink = (id) => `${location.href.split('#')[0]}#/catalogo?prenda=${encodeURIComponent(id)}`;
-  const isOnline = /^https?:$/.test(location.protocol);
 
   async function shareProduct(id) {
     const p = productById.get(id);
@@ -245,7 +247,7 @@
     const saved = state.favs.get(id);
     const chosen = modalChoice(p);
     const changing = saved && isComplete(p, chosen) && !sameVariant(saved, chosen);
-    let text = 'Guardar';
+    let text = 'Guardar en favoritos';
     if (changing) text = `Cambiar a ${variantText(p, chosen)}`;
     else if (saved) text = variantText(p, saved) ? `Guardado · ${variantText(p, saved)}` : 'Guardado';
     btn.setAttribute('aria-pressed', String(!!saved && !changing));
@@ -254,18 +256,20 @@
   }
 
   /* Botón de color: una pastilla con la muestra del color */
-  const colorOpt = (cid, pressed, attrs) => {
-    const c = colorById.get(cid);
-    return `<button class="pill pill--color" type="button" ${attrs} aria-pressed="${pressed}"><i style="background:${c.hex}" aria-hidden="true"></i>${esc(colorTitle(cid))}</button>`;
-  };
+  const swatch = (cid) => `<i style="background:${colorById.get(cid).hex}" aria-hidden="true"></i>`;
+  const colorOpt = (cid, pressed, attrs) =>
+    `<button class="pill pill--color" type="button" ${attrs} aria-pressed="${pressed}">${swatch(cid)}${esc(colorTitle(cid))}</button>`;
+
+  /* Talle y color únicos: se ven como una opción más, ya marcada, y no se pueden desmarcar */
+  const fixedSizeOpt = (p) => `<span class="pill is-fixed">${esc(p.sizes[0])}</span>`;
+  const fixedColorOpt = (p) => `<span class="pill pill--color is-fixed">${p.colors.map(swatch).join('')}${esc(colorsText(p))}</span>`;
 
   /* Mensaje de WhatsApp con los favoritos: cada prenda con su color, talle y precio, y el total */
   function favsMessage() {
     const items = [...state.favs].map(([id, v]) => [productById.get(id), v]);
     const lines = items.map(([p, v], n) => {
       // El color elegido; si la prenda no se elige por color, los suyos («Blanco y azul»)
-      const colors = needsColor(p) ? [v.color] : p.colors;
-      const color = colors.map((c, i) => (i ? colorName(c) : colorTitle(c))).join(' y ');
+      const color = needsColor(p) ? colorTitle(v.color) : colorsText(p);
       const size = norm(v.size) === 'talle unico' ? 'Único' : v.size;
       return `${n + 1}. ${p.name}\nColor: ${color}\nTalle: ${size} — ${priceOf(p)}${p.promo ? ` (promo −${p.promo}%)` : ''}`;
     });
@@ -287,10 +291,11 @@
     const foot = $('#drawer-foot');
     const items = [...state.favs.keys()].map((id) => productById.get(id)).filter(Boolean);
 
-    /* El talle y el color se pueden cambiar desde acá; con un solo talle, solo se muestra */
+    /* El talle y el color se pueden cambiar desde acá; si hay uno solo, se muestra fijo */
+    const fixedField = (label, value) => `<span class="fav-row__size">${label} <span class="fav-fixed">${value}</span></span>`;
     const sizeField = (p) => {
       const { size } = state.favs.get(p.id);
-      if (p.sizes.length === 1) return `<span>${esc(p.sizes[0])}</span>`;
+      if (onlySize(p)) return fixedField('Talle', norm(p.sizes[0]) === 'talle unico' ? 'Único' : esc(p.sizes[0]));
       return `<label class="fav-row__size">Talle
         <select class="select select--sm${size ? '' : ' is-missing'}" data-fav-size="${p.id}">
           ${size ? '' : '<option value="">Elegí</option>'}
@@ -299,7 +304,7 @@
       </label>`;
     };
     const colorField = (p) => {
-      if (!needsColor(p)) return '';
+      if (!needsColor(p)) return fixedField('Color', `${p.colors.map(swatch).join('')}${esc(colorsText(p))}`);
       const { color } = state.favs.get(p.id);
       return `<label class="fav-row__size">Color
         <select class="select select--sm${color ? '' : ' is-missing'}" data-fav-color="${p.id}">
@@ -370,9 +375,10 @@
   function openProduct(id) {
     const p = productById.get(id);
     if (!p) return;
-    // Si ya está en favoritos, aparecen marcados el talle y el color que se guardaron
+    // Si ya está en favoritos, aparecen marcados el talle y el color que se guardaron.
+    // Con un solo talle, ya viene marcado.
     const savedFav = state.favs.get(id) || {};
-    state.modalSize = savedFav.size || null;
+    state.modalSize = savedFav.size || onlySize(p);
     state.modalColor = savedFav.color || null;
     const pick = needsColor(p);
     const lookIdx = D.looks.findIndex((l) => l.items.some((i) => i.id === id));
@@ -401,18 +407,17 @@
             </div>
           </div>` : `
           <div>
-            <p class="opt-label">Color</p>
-            <div class="row" style="gap:10px 18px">${p.colors.map((c) => `<span class="color-chip"><i style="background:${colorById.get(c).hex}"></i>${esc(colorTitle(c))}</span>`).join('')}</div>
+            <p class="opt-label" id="color-label">Color</p>
+            <div class="size-opts" role="group" aria-labelledby="color-label">${fixedColorOpt(p)}</div>
           </div>`}
           <div>
             <p class="opt-label" id="size-label">Talle <span id="size-hint" style="color:var(--accent)"></span></p>
             <div class="size-opts" role="group" aria-labelledby="size-label">
-              ${p.sizes.map((s) => `<button class="pill" type="button" data-size="${esc(s)}" aria-pressed="${s === state.modalSize}">${esc(s)}</button>`).join('')}
+              ${onlySize(p) ? fixedSizeOpt(p) : p.sizes.map((s) => `<button class="pill" type="button" data-size="${esc(s)}" aria-pressed="${s === state.modalSize}">${esc(s)}</button>`).join('')}
             </div>
           </div>
           <div class="row">
-            <button class="btn" type="button" data-consult="${p.id}" data-with-size>${icon('wa', 18)}Consultar por WhatsApp</button>
-            <button class="btn btn--ghost fav-text" type="button" data-modal-fav="${p.id}" aria-pressed="false">${icon('heart', 18)}Guardar</button>
+            <button class="btn fav-text" type="button" data-modal-fav="${p.id}" aria-pressed="false">${icon('heart', 18)}Guardar en favoritos</button>
             <button class="btn btn--ghost" type="button" data-share="${p.id}">${icon('share', 18)}Compartir</button>
           </div>
           ${look ? `<a class="link-arrow" style="align-self:flex-start" href="${lookHash(lookIdx)}">Es parte del look «${esc(`${look.title} ${look.titleEm}`)}»${icon('arrow', 16)}</a>` : ''}
@@ -473,11 +478,14 @@
     const { look, items } = sheetItems(value);
     state.picks = new Map(items.map((p) => {
       const saved = state.favs.get(p.id) || {};
-      return [p.id, { size: saved.size || null, color: needsColor(p) ? saved.color || null : null }];
+      return [p.id, { size: saved.size || onlySize(p), color: needsColor(p) ? saved.color || null : null }];
     }));
     const one = items.length === 1;
     const anyColor = items.some(needsColor);
-    const what = anyColor ? 'talle y color' : 'talle';
+    const anySize = items.some((p) => !onlySize(p));
+    const what = anyColor && anySize ? 'talle y color' : anyColor ? 'color' : 'talle';
+    const which = anyColor && anySize ? 'el talle y el color' : anyColor ? 'el color' : 'tu talle';
+    const choose = anyColor || anySize; // con un solo talle y color no hay nada para elegir
     const panel = $('#modal-panel');
     panel.className = 'modal modal--sheet';
     $('#modal').classList.add('is-sheet');
@@ -486,8 +494,8 @@
       <div class="sheet">
         <div class="sheet__head">
           <p class="eyebrow">Guardar en favoritos</p>
-          <h2 class="h3" id="modal-title">${look ? `${esc(look.title)} <em>${esc(look.titleEm)}</em>` : `¿Qué ${what}?`}</h2>
-          <p class="muted">${one ? `Elegí ${anyColor ? 'el talle y el color' : 'tu talle'} para guardarla en favoritos.` : `Elegí el ${what} de cada prenda del look.`}</p>
+          <h2 class="h3" id="modal-title">${look ? `${esc(look.title)} <em>${esc(look.titleEm)}</em>` : choose ? `¿Qué ${what}?` : '¿La guardás?'}</h2>
+          <p class="muted">${!choose ? `${one ? 'Viene' : 'Todas vienen'} en un solo talle y color.` : one ? `Elegí ${which} para guardarla en favoritos.` : `Elegí el ${what} de cada prenda del look.`}</p>
         </div>
         ${items.map((p) => `
         <div class="sheet-item">
@@ -495,12 +503,11 @@
           <div class="sheet-item__info">
             <p class="sheet-item__name" id="pick-${p.id}">${esc(p.name)}</p>
             <p class="prices">${priceHtml(p)}</p>
-            ${needsColor(p) ? `
             <div class="size-opts" role="group" aria-label="Color de ${esc(p.name)}">
-              ${p.colors.map((c) => colorOpt(c, c === state.picks.get(p.id).color, `data-pick="${p.id}" data-pick-color="${c}"`)).join('')}
-            </div>` : ''}
+              ${needsColor(p) ? p.colors.map((c) => colorOpt(c, c === state.picks.get(p.id).color, `data-pick="${p.id}" data-pick-color="${c}"`)).join('') : fixedColorOpt(p)}
+            </div>
             <div class="size-opts" role="group" aria-label="Talle de ${esc(p.name)}">
-              ${p.sizes.map((s) => `<button class="pill" type="button" data-pick="${p.id}" data-pick-size="${esc(s)}" aria-pressed="${s === state.picks.get(p.id).size}">${esc(s)}</button>`).join('')}
+              ${onlySize(p) ? fixedSizeOpt(p) : p.sizes.map((s) => `<button class="pill" type="button" data-pick="${p.id}" data-pick-size="${esc(s)}" aria-pressed="${s === state.picks.get(p.id).size}">${esc(s)}</button>`).join('')}
             </div>
             <p class="sheet-item__hint" id="pick-hint-${p.id}" aria-live="polite"></p>
           </div>
@@ -548,18 +555,9 @@
         <div class="news__meta"><span class="tag">${esc(n.tag)}</span><span>${esc(n.date)}</span></div>
         <h2 class="h2" id="modal-title">${esc(n.title)}</h2>
         ${n.body.map((t) => `<p class="muted" style="margin:0;font-size:17px;line-height:1.65">${esc(t)}</p>`).join('')}
-        ${n.cta ? `<a class="btn" style="align-self:flex-start" href="${n.cta.href}">${esc(n.cta.label)}${icon('arrow', 16)}</a>` : ''}
+        ${n.cta ? `<a class="btn" style="align-self:flex-start" href="${n.cta.href}"${n.cta.xmas ? ' data-xmas-on' : ''}>${esc(n.cta.label)}${icon('arrow', 16)}</a>` : ''}
       </div>`;
     openOverlay('#modal', '.modal__close');
-  }
-
-  function consult(id, withSize) {
-    const p = productById.get(id);
-    if (!p) return;
-    const chosen = modalChoice(p);
-    if (withSize && !isComplete(p, chosen)) { askModalChoice(p, 'consultar'); return; }
-    const promo = p.promo ? `, en promo con ${p.promo}% off` : '';
-    openWa(`Hola! Quiero consultar por ${p.name}${withSize ? ` en ${variantText(p, chosen)}` : ''} (${priceOf(p)}${promo}).${isOnline ? `\n${productLink(p.id)}` : ''}`);
   }
 
   /* ---------- Bloques compartidos ---------- */
@@ -584,10 +582,7 @@
         <div class="product__body">
           <h3 class="product__name"><button type="button" data-product="${p.id}">${esc(p.name)}</button></h3>
           <p class="product__meta">${esc(sizesText(p))}</p>
-          <div class="product__foot">
-            <span class="prices">${priceHtml(p)}</span>
-            <button class="consult" type="button" data-consult="${p.id}" aria-label="Consultar por ${esc(p.name)}">${icon('wa', 16)}Consultar</button>
-          </div>
+          <p class="prices product__price">${priceHtml(p)}</p>
         </div>
       </article>`;
   }
@@ -1215,6 +1210,9 @@
     const hit = (sel) => t.closest(sel);
     let el;
 
+    // Link de la nota de Navidad: además de ir al inicio, prende la decoración
+    if (hit('[data-xmas-on]') && !document.documentElement.classList.contains('is-xmas')) setXmas(true);
+
     if ((el = hit('[data-action]'))) {
       const action = el.dataset.action;
       if (action === 'open-favs') {
@@ -1241,7 +1239,6 @@
     }
     if ((el = hit('[data-modal-fav]'))) { modalFav(el.dataset.modalFav); return; }
     if ((el = hit('[data-unfav]'))) { removeFav(el.dataset.unfav); return; }
-    if ((el = hit('[data-consult]'))) { consult(el.dataset.consult, el.hasAttribute('data-with-size')); return; }
     if ((el = hit('[data-product]'))) { showOverlay('prenda', el.dataset.product); return; }
     if ((el = hit('[data-share]'))) { shareProduct(el.dataset.share); return; }
 

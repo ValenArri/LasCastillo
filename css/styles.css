@@ -920,15 +920,6 @@ main:focus { outline: none; }
 .fav-text[aria-pressed="true"] svg { fill: currentColor; }
 .fav-text.is-pop svg { animation: bump .35s ease; }
 
-.color-chip { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; }
-.color-chip i {
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  display: block;
-  box-shadow: inset 0 0 0 1px rgba(31, 28, 26, .15);
-}
-
 .product__body { display: flex; flex-direction: column; gap: 4px; }
 .product__name { margin: 0; font-size: 17px; font-weight: 400; }
 .product__name button {
@@ -938,25 +929,13 @@ main:focus { outline: none; }
 .product__name button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .product__name button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .product__meta { margin: 0; font-size: 14px; color: var(--ink-soft); }
-.product__foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.product__body .product__price { margin-top: 6px; }
 .price { font-size: 16px; font-weight: 500; }
 .prices { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin: 0; }
 .price--promo { color: var(--promo); }
 .price-old { font-size: 14px; color: var(--ink-soft); }
 .prices--lg .price { font-size: 22px; }
 .prices--lg .price-old { font-size: 16px; }
-.consult {
-  font-size: 14px;
-  text-decoration: none;
-  padding: 10px 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: none;
-  border: none;
-  cursor: pointer;
-}
-.consult:hover { color: var(--accent); }
 
 .cat-more {
   display: flex;
@@ -1357,6 +1336,33 @@ main:focus { outline: none; }
   box-shadow: inset 0 0 0 1px rgba(31, 28, 26, .15);
 }
 .pill--color[aria-pressed="true"] i { box-shadow: 0 0 0 2px var(--bg); }
+/* Talle o color único: marcado como elegido y sin poder tocarse. Si la prenda tiene dos
+   colores (estampada, rayada), las muestras se superponen un poco. */
+.pill.is-fixed {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+  cursor: default;
+}
+.pill--color.is-fixed i { box-shadow: 0 0 0 2px var(--bg); }
+.pill--color i + i { margin-left: -14px; }
+
+/* En favoritos: el talle o el color único, como un selector ya elegido y sin flecha */
+.fav-fixed {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--ink);
+  border: 1px solid var(--pill-border);
+  border-radius: 999px;
+  padding: 5px 12px;
+}
+.fav-fixed i { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; box-shadow: inset 0 0 0 1px rgba(31, 28, 26, .25), 0 0 0 1.5px var(--bg); }
+.fav-fixed i + i { margin-left: -10px; }
 
 .drawer-overlay { justify-content: flex-end; padding: 0; align-items: stretch; }
 .drawer {
@@ -1461,13 +1467,11 @@ main:focus { outline: none; }
   .product { gap: 10px; }
   .product__name { font-size: 15px; line-height: 1.3; }
   .product__meta { font-size: 13px; }
-  .product__foot { flex-wrap: wrap; gap: 0 8px; }
   .product__badges { top: 8px; left: 8px; gap: 4px; }
   .product__badge { font-size: 11px; padding: 4px 9px; }
   .price-old { font-size: 13px; }
   .fav-btn { top: 4px; right: 4px; width: 40px; height: 40px; }
   .price { font-size: 15px; }
-  .consult { font-size: 13px; padding: 6px 0; }
 
   /* Filtros en una sola fila que se desliza de costado, de borde a borde */
   .toolbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }

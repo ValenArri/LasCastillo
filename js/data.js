@@ -842,6 +842,14 @@ window.LC = {
 
   news: [
     {
+      id: 'navidad', tag: 'En el local', date: '15 dic', image: 'assets/img/novedades/navidad.jpg',
+      alt: 'La página de inicio de Las Castillo decorada para Navidad: guirnalda con moño rojo, árbol, bolas, regalos y nieve',
+      title: 'Las Castillo se vistió de Navidad',
+      excerpt: 'Guirnalda con moño, árbol, bolas, regalos y hasta nieve: la página ya está de fiesta.',
+      body: ['Llegaron las fiestas y Las Castillo se puso de gala: guirnalda con moño, árbol, bolas, regalos, brillos dorados y hasta nieve.', 'Esta Navidad, regalá moda: guardá en favoritos lo que te guste y consultanos por todo junto por WhatsApp.'],
+      cta: { label: 'Ver la página navideña', href: '#/', xmas: true }
+    },
+    {
       id: 'look-rojo', tag: 'Looks', date: '14 dic', image: 'assets/img/looks/napoleon-palazzo.jpg',
       alt: 'Campera Napoleón roja con top negro y pantalón palazzo blanco',
       title: 'Nuevo look de la semana',
