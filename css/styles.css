@@ -586,15 +586,21 @@ button { font-family: inherit; color: inherit; }
   background: url("../assets/img/navidad/mono-grande.png") no-repeat center / contain;
   filter: drop-shadow(0 6px 6px rgba(90, 30, 20, .25));
 }
-/* En el look, arriba del arco; en el local y en las reservas, en la esquina */
-.is-xmas .look-media .xmas-bow { left: 50%; top: -34px; transform: translateX(-50%); }
-/* En una sola columna la foto del look queda justo debajo del moño de la guirnalda: el suyo va al costado del arco */
-@media (max-width: 979px) {
-  .is-xmas .look-media .xmas-bow { left: auto; right: 0; top: 3%; transform: rotate(22deg); }
-}
+/* En el look, al pie de la foto; en el local y en las reservas, en la esquina */
+.is-xmas .look-media .xmas-bow { left: 50%; bottom: -44px; transform: translateX(-50%); }
 .is-xmas .photo-wrap .xmas-bow { left: -26px; top: -16px; transform: rotate(-16deg); }
 /* En el local la foto queda debajo del moño de la guirnalda: el suyo va en la otra esquina */
 .is-xmas .photo-wrap--bow-right .xmas-bow { left: auto; right: -26px; transform: rotate(16deg); }
+
+/* Cada prenda en su propio recuadro crema liso, para que el nombre, los talles y el precio
+   no queden sobre el mármol */
+.is-xmas .product {
+  padding: 8px 8px 14px;
+  border-radius: calc(var(--radius-card) + 4px);
+  background: #F8EFE5;
+  box-shadow: 0 0 0 1px rgba(150, 110, 70, .12), 0 12px 26px -20px rgba(90, 50, 20, .4);
+}
+.is-xmas .product__body { padding: 0 6px; }
 
 /* Brillito dorado junto a los títulos de sección */
 .is-xmas .section-head .h2::after {
@@ -695,6 +701,9 @@ button { font-family: inherit; color: inherit; }
   .is-xmas .xmas-balls { top: -22px; right: 6px; gap: 10px; }
   .xmas-ball { --k: .6; }
   .is-xmas .xmas-bow { width: 78px; }
+  .is-xmas .look-media .xmas-bow { bottom: -34px; }
+  .is-xmas .product { padding: 6px 6px 12px; }
+  .is-xmas .product__body { padding: 0 4px; }
   .is-xmas .photo-wrap .xmas-bow { left: -12px; top: -14px; }
   .is-xmas .photo-wrap--bow-right .xmas-bow { left: auto; right: -4px; }
 }
