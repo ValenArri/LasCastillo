@@ -97,6 +97,12 @@
   const LINES = (reverse = false) =>
     `<div class="container" aria-hidden="true"><div class="lines${reverse ? ' lines--reverse' : ''}"><span></span><span></span><span></span><span></span></div></div>`;
 
+  /* Demo Navidad: árbol, bolas, regalos y brillos del inicio (solo se ven con html.is-xmas) */
+  const XMAS_SCENE = `<div class="xmas-scene" aria-hidden="true">
+      <span class="xmas-scene__arbol"></span><span class="xmas-scene__adornos"></span>
+      ${[['calc(50% - 120px)', '62px', '20px', '0s'], ['calc(50% + 112px)', '92px', '14px', '.8s'], ['calc(50% - 30px)', '96%', '16px', '1.4s'], ['calc(var(--xmas-side) + 10px)', '78%', '14px', '.5s'], ['calc(100% - var(--xmas-side) - 24px)', '58%', '16px', '1.9s']]
+        .map(([left, top, s, d]) => `<i class="xmas-spark" style="left:${left};top:${top};--s:${s};--d:${d}"></i>`).join('')}
+    </div>`;
   const HERO_LINES = '<svg class="hero__lines" aria-hidden="true" viewBox="0 0 1440 700" preserveAspectRatio="none" fill="none" stroke="#E2DDD6" stroke-linecap="round"><path class="hero__line-top" d="M-20 65C200 105 320 5 520 85s300 120 480 40 300-60 460 40" stroke-width="1.6"/><path d="M-20 540c200-50 380 80 660 20s400-120 820-40" stroke-width="1.1"/></svg>';
 
   /* ---------- Estado ---------- */
@@ -681,6 +687,7 @@
     return `
       <section class="hero">
         ${HERO_LINES}
+        ${XMAS_SCENE}
         <div class="container split">
           <div class="stack">
             <p class="eyebrow">Moda · Don Torcuato</p>
@@ -694,6 +701,7 @@
           </div>
           <div class="hero__media">
             <img src="assets/img/local-frente.jpg" alt="Frente de Las Castillo, con el cartel, la pérgola de madera y las mesas en la vereda">
+            <span class="xmas-gifts" aria-hidden="true"></span>
           </div>
         </div>
       </section>
@@ -1166,8 +1174,8 @@
   }
 
   /* ---------- Demo de temporada: Navidad ----------
-     El botón «Demo Navidad» pone y saca la decoración (guirnalda de luces, nieve, gorro en el logo,
-     moño en la foto de portada y mensaje de fiestas). Todo está en el CSS, bajo html.is-xmas;
+     El botón «Demo Navidad» pone y saca la decoración (guirnalda con moño, árbol, bolas y regalos,
+     brillos, nieve y mensaje de fiestas). Todo está en el CSS, bajo html.is-xmas;
      para otra fecha alcanza con otra clase y sus estilos. No se guarda: al recargar vuelve la de siempre. */
   function setXmas(on) {
     document.documentElement.classList.toggle('is-xmas', on);

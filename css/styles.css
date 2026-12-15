@@ -389,13 +389,14 @@ button { font-family: inherit; color: inherit; }
 
 /* ---------- Demo de temporada: Navidad ----------
    El botón «Demo Navidad» pone la clase is-xmas en <html>. Todo lo de acá abajo se ve solo con esa
-   clase: franjas a rayas, mensaje de fiestas, guirnalda de luces bajo el encabezado, gorro en el
-   logo, moño en la foto de portada y nieve. La página de siempre no cambia. */
+   clase: barra bordó con mensaje de fiestas, fondo crema más cálido, guirnalda con moño bajo el
+   encabezado, árbol, bolas y regalos a los costados del inicio, foto de portada con marco blanco,
+   moño en las líneas divisorias, brillos dorados y nieve. Las imágenes están en assets/img/navidad/.
+   La página de siempre no cambia. */
 
 :root {
-  --xmas-red: #C8322E;
-  --xmas-green: #2F6B45;
-  --xmas-gold: #E3B04B;
+  --xmas-wine: #811F24;
+  --xmas-gold: #D9B26A;
 }
 
 .xmas-btn {
@@ -410,93 +411,129 @@ button { font-family: inherit; color: inherit; }
   border: 1px solid rgba(246, 244, 241, .45);
   border-radius: 999px;
   background: transparent;
-  color: var(--bg);
+  color: #F6F4F1;
   font-size: 12px;
   letter-spacing: .03em;
   white-space: nowrap;
   cursor: pointer;
   transition: background .2s, border-color .2s;
 }
-.xmas-btn:hover { border-color: var(--bg); }
-.xmas-btn:focus-visible { outline-color: var(--bg); }
-.xmas-btn[aria-pressed="true"] { background: var(--xmas-red); border-color: var(--xmas-red); color: var(--white); }
+.xmas-btn:hover { border-color: #F6F4F1; }
+.xmas-btn:focus-visible { outline-color: #F6F4F1; }
+.xmas-btn[aria-pressed="true"] { border-color: var(--xmas-gold); background: rgba(255, 255, 255, .12); color: var(--white); }
 
 .announce__msg--xmas,
-.xmas-lights,
+.xmas-garland,
+.xmas-scene,
+.xmas-gifts,
 .xmas-snow { display: none; }
+
+/* Fondo crema un poco más oscuro y cálido, como la referencia: la nieve se ve mejor */
+.is-xmas { --bg: #F1E4D5; --bg-alt: #E9D9C6; }
+.is-xmas body { background: var(--bg); }
+
+/* Barra de arriba bordó, sin la franja a cuadros */
+.is-xmas body > .stripe { display: none; }
+.is-xmas .site-footer .stripe { background: repeating-linear-gradient(-45deg, var(--xmas-wine) 0 7px, #F1E4D5 7px 14px); }
+.is-xmas .announce { background: var(--xmas-wine); padding-top: 9px; padding-bottom: 9px; }
 .is-xmas .announce__msg { display: none; }
-.is-xmas .announce__msg--xmas { display: flex; }
+.is-xmas .announce__msg--xmas { display: flex; gap: 10px; font-size: 15px; letter-spacing: .02em; color: #FFF3E4; }
+.announce__msg--xmas svg { color: var(--xmas-gold); flex-shrink: 0; }
 
-/* Franjas de arriba y del pie: rayas de bastón de caramelo */
-.is-xmas .stripe { background: repeating-linear-gradient(-45deg, var(--xmas-red) 0 7px, var(--white) 7px 14px); }
-
-/* Guirnalda de luces colgando del encabezado (sigue al bajar, como el encabezado).
-   El cable es el fondo; cada color de foco es una capa que titila a su ritmo. */
-.is-xmas .xmas-lights {
+/* Guirnalda con el moño grande, de lado a lado bajo el encabezado. Baja con la página. */
+.is-xmas main { padding-top: 46px; }
+.is-xmas .xmas-garland {
   display: block;
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(100% - 3px);
-  height: 34px;
+  position: relative;
+  z-index: 6;
+  height: calc(max(1765px, 100vw) * .0629);
+  margin-bottom: calc(max(1765px, 100vw) * -.0629);
   pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='34'%3E%3Cpath d='M0 3Q28 17 56 3T112 3T168 3' fill='none' stroke='%233A3A2E' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x left top / 168px 34px;
-}
-.xmas-lights::before,
-.xmas-lights::after,
-.xmas-lights span {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-repeat: repeat-x;
-  background-position: left top;
-  background-size: 168px 34px;
-}
-.xmas-lights::before {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='34'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23E5463F' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%23E5463F' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='28' cy='20' r='13' fill='url(%23g)'/%3E%3Crect x='25.5' y='9' width='5' height='4.5' rx='1' fill='%236B6257'/%3E%3Cellipse cx='28' cy='19.5' rx='4.2' ry='6.2' fill='%23C8322E'/%3E%3Cellipse cx='26.6' cy='17.5' rx='1.2' ry='2.2' fill='%23fff' fill-opacity='.6'/%3E%3C/svg%3E");
-  animation: twinkle 1.6s ease-in-out infinite alternate;
-}
-.xmas-lights span {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='34'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23F2C45A' stop-opacity='.65'/%3E%3Cstop offset='1' stop-color='%23F2C45A' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='84' cy='20' r='13' fill='url(%23g)'/%3E%3Crect x='81.5' y='9' width='5' height='4.5' rx='1' fill='%236B6257'/%3E%3Cellipse cx='84' cy='19.5' rx='4.2' ry='6.2' fill='%23E3B04B'/%3E%3Cellipse cx='82.6' cy='17.5' rx='1.2' ry='2.2' fill='%23fff' fill-opacity='.7'/%3E%3C/svg%3E");
-  animation: twinkle 2.2s .4s ease-in-out infinite alternate;
-}
-.xmas-lights::after {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='168' height='34'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%234FA36B' stop-opacity='.55'/%3E%3Cstop offset='1' stop-color='%234FA36B' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='140' cy='20' r='13' fill='url(%23g)'/%3E%3Crect x='137.5' y='9' width='5' height='4.5' rx='1' fill='%236B6257'/%3E%3Cellipse cx='140' cy='19.5' rx='4.2' ry='6.2' fill='%232F6B45'/%3E%3Cellipse cx='138.6' cy='17.5' rx='1.2' ry='2.2' fill='%23fff' fill-opacity='.55'/%3E%3C/svg%3E");
-  animation: twinkle 1.9s .9s ease-in-out infinite alternate;
-}
-@keyframes twinkle { to { opacity: .3; } }
-
-/* Gorro de Papá Noel sobre la L del logo */
-.logo { position: relative; }
-.is-xmas .logo::before {
-  content: "";
-  position: absolute;
-  left: -11px;
-  top: -16px;
-  width: 30px;
-  height: 26px;
-  transform: rotate(-16deg);
-  pointer-events: none;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'%3E%3Cpath d='M5 26C7 15 14 6 25 5c6 0 10 3 11 8-4-2-8-1-9 3 0 4 1 7 3 10z' fill='%23C8322E'/%3E%3Crect x='2' y='23' width='31' height='8' rx='4' fill='%23fff' stroke='%23DCD6CE'/%3E%3Ccircle cx='35' cy='14' r='4.5' fill='%23fff' stroke='%23DCD6CE'/%3E%3C/svg%3E") no-repeat center / contain;
+  background: url("../assets/img/navidad/guirnalda.png") no-repeat center top / max(1765px, 100vw) auto;
 }
 
-/* Moño rojo arriba de la foto de portada (inicio y café) */
+/* Inicio: luz cálida al centro, sin las líneas finas del fondo */
+.is-xmas .hero { background: radial-gradient(ellipse 60% 70% at 50% 40%, #FAF1E5 0%, rgba(250, 241, 229, 0) 75%); }
+.is-xmas .hero__lines { display: none; }
+
+/* Foto de portada con marco blanco y tres rayitas rojas, como un destello */
+.is-xmas .hero__media img {
+  border: 7px solid var(--white);
+  box-shadow: 0 0 0 1px rgba(129, 31, 36, .08), 0 22px 44px -22px rgba(90, 40, 20, .45);
+}
 .is-xmas .hero__media::before {
   content: "";
   position: absolute;
   z-index: 1;
-  top: -30px;
-  left: 50%;
-  width: 100px;
-  height: 70px;
-  transform: translateX(-50%);
+  top: 4%;
+  right: -34px;
+  width: 46px;
+  height: 52px;
   pointer-events: none;
-  filter: drop-shadow(0 6px 8px rgba(31, 28, 26, .2));
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 70'%3E%3Cpath d='M46 34 32 66l8-4 4 8 8-34zM54 34l14 32-8-4-4 8-8-34z' fill='%23A62824'/%3E%3Cpath d='M50 30C38 10 14 2 8 14s14 22 42 18zM50 30c12-20 36-28 42-16S78 36 50 32z' fill='%23C8322E'/%3E%3Cpath d='M50 31c-12-11-28-15-34-11 8 6 22 10 34 11zM50 31c12-11 28-15 34-11-8 6-22 10-34 11z' fill='%23A62824' fill-opacity='.55'/%3E%3Crect x='43' y='23' width='14' height='15' rx='5' fill='%23B02C27'/%3E%3C/svg%3E") no-repeat center / contain;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 46 52' fill='none' stroke='%23A8232B' stroke-width='4.5' stroke-linecap='round'%3E%3Cpath d='M8 20 14 4M20 30 34 16M24 46l18-4'/%3E%3C/svg%3E") no-repeat center / contain;
 }
 
-/* Nieve: dos capas (lejos y cerca) que caen a distinta velocidad. Los copos llevan un borde
-   apenas marcado para que se vean también sobre el fondo crema. */
+/* Árbol (izquierda) y bolas con regalos (derecha), en los costados del inicio.
+   --xmas-side es el ancho libre a cada lado; la foto y el texto se angostan para dejarles lugar. */
+@media (min-width: 1280px) {
+  .is-xmas .hero { --xmas-side: clamp(180px, calc((100vw - 1000px) / 2 + 20px), 420px); }
+  .is-xmas .hero .container { z-index: 1; max-width: calc(100vw - 2 * var(--xmas-side) + 2 * var(--pad)); }
+  .is-xmas .xmas-scene { display: block; position: absolute; inset: 0; pointer-events: none; }
+  .xmas-scene__arbol,
+  .xmas-scene__adornos {
+    position: absolute;
+    --w: clamp(260px, calc(var(--xmas-side) * 1.3), 470px);
+    top: calc(var(--w) * .1);
+    width: var(--w);
+    background: no-repeat center / contain;
+  }
+  /* El árbol ocupa las tres cuartas partes de su imagen (el resto son brillos): esa parte entra entera */
+  .xmas-scene__arbol { left: min(0px, calc(var(--xmas-side) - var(--w) * .75 - 8px)); aspect-ratio: 420 / 570; background-image: url("../assets/img/navidad/arbol.png"); }
+  .xmas-scene__adornos { right: calc(var(--xmas-side) - var(--w)); aspect-ratio: 440 / 565; background-image: url("../assets/img/navidad/adornos.png"); }
+}
+
+/* Brillos dorados que titilan */
+.xmas-spark {
+  position: absolute;
+  width: var(--s, 18px);
+  aspect-ratio: 1;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M10 0c.6 5.6 4.4 9.4 10 10-5.6.6-9.4 4.4-10 10-.6-5.6-4.4-9.4-10-10C5.6 9.4 9.4 5.6 10 0z' fill='%23C99A55'/%3E%3C/svg%3E") no-repeat center / contain;
+  animation: sparkle 2.6s ease-in-out infinite;
+  animation-delay: var(--d, 0s);
+}
+@keyframes sparkle { 50% { transform: scale(.55) rotate(20deg); opacity: .45; } }
+
+/* Regalos al pie de la foto, cuando los costados no tienen lugar (celular y tablet) */
+@media (max-width: 1279px) {
+  .is-xmas .xmas-gifts {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    right: -14px;
+    bottom: -26px;
+    width: min(46%, 210px);
+    aspect-ratio: 405 / 270;
+    pointer-events: none;
+    background: url("../assets/img/navidad/regalos.png") no-repeat center / contain;
+  }
+}
+
+/* Moño en el medio de las líneas divisorias */
+.is-xmas .lines { position: relative; }
+.is-xmas .lines::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 92px;
+  height: 52px;
+  transform: translate(-50%, -50%);
+  background:
+    url("../assets/img/navidad/mono.png") no-repeat center / 66px auto,
+    radial-gradient(closest-side, var(--bg) 72%, rgba(241, 228, 213, 0));
+}
+
+/* Nieve: dos capas (lejos y cerca) que caen a distinta velocidad */
 .is-xmas .xmas-snow {
   display: block;
   position: fixed;
@@ -517,12 +554,12 @@ button { font-family: inherit; color: inherit; }
   height: calc(100% + 170px);
   background-size: 170px 170px;
   background-image:
-    radial-gradient(circle 2px at 15px 80px, #fff 0 60%, rgba(110, 100, 90, .2) 80%, transparent),
-    radial-gradient(circle 1.6px at 60px 20px, #fff 0 60%, rgba(110, 100, 90, .2) 80%, transparent),
-    radial-gradient(circle 2px at 110px 120px, #fff 0 60%, rgba(110, 100, 90, .2) 80%, transparent),
-    radial-gradient(circle 1.6px at 150px 50px, #fff 0 60%, rgba(110, 100, 90, .2) 80%, transparent),
-    radial-gradient(circle 1.8px at 40px 150px, #fff 0 60%, rgba(110, 100, 90, .2) 80%, transparent),
-    radial-gradient(circle 1.6px at 130px 160px, #fff 0 60%, rgba(110, 100, 90, .2) 80%, transparent);
+    radial-gradient(circle 2.2px at 15px 80px, #fff 0 60%, rgba(110, 100, 90, .14) 80%, transparent),
+    radial-gradient(circle 1.8px at 60px 20px, #fff 0 60%, rgba(110, 100, 90, .14) 80%, transparent),
+    radial-gradient(circle 2.2px at 110px 120px, #fff 0 60%, rgba(110, 100, 90, .14) 80%, transparent),
+    radial-gradient(circle 1.8px at 150px 50px, #fff 0 60%, rgba(110, 100, 90, .14) 80%, transparent),
+    radial-gradient(circle 2px at 40px 150px, #fff 0 60%, rgba(110, 100, 90, .14) 80%, transparent),
+    radial-gradient(circle 1.8px at 130px 160px, #fff 0 60%, rgba(110, 100, 90, .14) 80%, transparent);
   animation: snow-far 13s linear infinite, snow-sway 6s ease-in-out infinite alternate;
 }
 .xmas-snow::after {
@@ -530,11 +567,11 @@ button { font-family: inherit; color: inherit; }
   height: calc(100% + 260px);
   background-size: 260px 260px;
   background-image:
-    radial-gradient(circle 3.2px at 20px 30px, #fff 0 62%, rgba(110, 100, 90, .2) 82%, transparent),
-    radial-gradient(circle 2.6px at 95px 140px, #fff 0 62%, rgba(110, 100, 90, .2) 82%, transparent),
-    radial-gradient(circle 3.6px at 175px 62px, #fff 0 62%, rgba(110, 100, 90, .2) 82%, transparent),
-    radial-gradient(circle 2.6px at 225px 195px, #fff 0 62%, rgba(110, 100, 90, .2) 82%, transparent),
-    radial-gradient(circle 3px at 60px 215px, #fff 0 62%, rgba(110, 100, 90, .2) 82%, transparent);
+    radial-gradient(circle 3.4px at 20px 30px, #fff 0 62%, rgba(110, 100, 90, .14) 82%, transparent),
+    radial-gradient(circle 2.8px at 95px 140px, #fff 0 62%, rgba(110, 100, 90, .14) 82%, transparent),
+    radial-gradient(circle 3.8px at 175px 62px, #fff 0 62%, rgba(110, 100, 90, .14) 82%, transparent),
+    radial-gradient(circle 2.8px at 225px 195px, #fff 0 62%, rgba(110, 100, 90, .14) 82%, transparent),
+    radial-gradient(circle 3.2px at 60px 215px, #fff 0 62%, rgba(110, 100, 90, .14) 82%, transparent);
   animation: snow-near 9s linear infinite, snow-sway 4.5s ease-in-out infinite alternate-reverse;
 }
 @keyframes snow-far { to { transform: translateY(170px); } }
@@ -547,8 +584,17 @@ button { font-family: inherit; color: inherit; }
   .announce { justify-content: space-between; gap: 12px; padding: 8px var(--pad); text-align: left; font-size: 13px; }
   .announce__msg { justify-content: flex-start; gap: 2px 12px; }
   .xmas-btn { position: static; transform: none; flex-shrink: 0; }
-  .is-xmas .logo::before { left: -9px; top: -13px; width: 24px; height: 21px; }
-  .is-xmas .hero__media::before { top: -24px; width: 80px; height: 56px; }
+  .is-xmas .announce__msg--xmas { flex-wrap: nowrap; white-space: nowrap; font-size: 13px; gap: 5px; }
+  .announce__msg--xmas svg { width: 12px; height: 12px; }
+  /* Guirnalda más chica, con el moño al centro */
+  .is-xmas main { padding-top: 22px; }
+  .is-xmas .xmas-garland {
+    height: calc(max(1100px, 100vw) * .0629);
+    margin-bottom: calc(max(1100px, 100vw) * -.0629);
+    background-size: max(1100px, 100vw) auto;
+  }
+  .is-xmas .hero__media::before { right: -6px; top: -10px; width: 34px; height: 38px; }
+  .is-xmas .hero__media img { border-width: 5px; }
 }
 
 /* ---------- Vistas ---------- */
