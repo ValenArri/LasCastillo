@@ -368,6 +368,8 @@ button { font-family: inherit; color: inherit; }
 
 .header-actions { display: flex; align-items: center; gap: 4px; }
 .menu-btn { display: none; }
+/* WhatsApp dentro del menú: solo en el celular y la tablet, donde «Escribinos» no entra arriba */
+.nav .nav__wa { display: none; }
 
 @media (max-width: 960px) {
   .menu-btn { display: inline-flex; }
@@ -385,6 +387,7 @@ button { font-family: inherit; color: inherit; }
   .nav.is-open { display: flex; }
   .nav a { padding: 14px 0; border-bottom: 1px solid var(--line); font-size: 17px; }
   .nav a[aria-current="page"] { border-bottom-color: var(--line); color: var(--accent); }
+  .nav .nav__wa { display: inline-flex; align-self: flex-start; margin-top: 18px; padding: 15px 30px; font-size: 15px; border: 1px solid var(--ink); color: var(--bg); }
 }
 
 /* ---------- Demo de temporada: Navidad ----------
@@ -1198,6 +1201,7 @@ main:focus { outline: none; }
   font-size: 20px;
   cursor: pointer;
 }
+.stepper button:disabled { opacity: .35; cursor: default; }
 .stepper output { min-width: 48px; text-align: center; font-size: 18px; }
 .success {
   display: flex;

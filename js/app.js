@@ -40,7 +40,11 @@
   /* Nombre del color de una prenda («Blanco»; el filtro dice «Blanco y crudo») */
   const colorTitle = (id) => { const c = colorById.get(id); return c.name || c.label; };
   const colorName = (id) => colorTitle(id).toLowerCase();
-  const variantText = (p, v) => [v.size && sizeLabel(v.size), needsColor(p) && v.color && colorName(v.color)].filter(Boolean).join(', ');
+  /* Accesorios sin talle (carteras, aros, anteojos…): el talle no se muestra en ningún lado */
+  const noSize = (p) => p.cat === 'accesorios' && p.sizes.length === 1 && norm(p.sizes[0]) === 'talle unico';
+  const variantText = (p, v) => [v.size && !noSize(p) && sizeLabel(v.size), needsColor(p) && v.color && colorName(v.color)].filter(Boolean).join(', ');
+  /* «en talle M», o «en favoritos» si no hay nada elegido para nombrar */
+  const savedIn = (p, v) => variantText(p, v) || 'favoritos';
   const isComplete = (p, v) => !!(v && v.size && (!needsColor(p) || v.color));
   /* Lo que no se elige porque hay uno solo: el talle de las prendas de un solo talle y el color
      de las que no vienen en varios colores («Blanco y azul» si es estampada o rayada) */
@@ -147,7 +151,7 @@
     look: 0,
     newsTag: 'Todas',
     menuTab: D.menu[0].id,
-    people: 2,
+    people: 6, // las reservas son desde 6 personas
     modalSize: null,
     modalColor: null,
     picks: new Map() // talle y color elegidos en la ventana «¿Qué talle?»
@@ -166,7 +170,7 @@
   /* WhatsApp de la tienda: abre el chat con el mensaje ya escrito */
   const waUrl = (msg, number = D.store.whatsappNumber) => `https://wa.me/${number}?text=${encodeURIComponent(msg)}`;
   const openWa = (msg, number) => window.open(waUrl(msg, number), '_blank', 'noopener');
-  const WA_HELLO = 'Hola! Les escribo desde la página de Las Castillo.';
+  const WA_HELLO = '¡Hola! Les escribo desde la página de Las Castillo.';
 
   /* Link de una prenda para el botón Compartir: abre el catálogo con su ficha */
   const productLink = (id) => `${location.href.split('#')[0]}#/catalogo?prenda=${encodeURIComponent(id)}`;
@@ -271,7 +275,11 @@
       // El color elegido; si la prenda no se elige por color, los suyos («Blanco y azul»)
       const color = needsColor(p) ? colorTitle(v.color) : colorsText(p);
       const size = norm(v.size) === 'talle unico' ? 'Único' : v.size;
-      return `${n + 1}. ${p.name}\nColor: ${color}\nTalle: ${size} — ${priceOf(p)}${p.promo ? ` (promo −${p.promo}%)` : ''}`;
+      const price = ` — ${priceOf(p)}${p.promo ? ` (promo −${p.promo}%)` : ''}`;
+      // Los accesorios sin talle llevan el precio en la línea del color
+      return noSize(p)
+        ? `${n + 1}. ${p.name}\nColor: ${color}${price}`
+        : `${n + 1}. ${p.name}\nColor: ${color}\nTalle: ${size}${price}`;
     });
     const total = items.reduce((sum, [p]) => sum + finalPrice(p), 0);
     return [
@@ -295,6 +303,7 @@
     const fixedField = (label, value) => `<span class="fav-row__size">${label} <span class="fav-fixed">${value}</span></span>`;
     const sizeField = (p) => {
       const { size } = state.favs.get(p.id);
+      if (noSize(p)) return '';
       if (onlySize(p)) return fixedField('Talle', norm(p.sizes[0]) === 'talle unico' ? 'Único' : esc(p.sizes[0]));
       return `<label class="fav-row__size">Talle
         <select class="select select--sm${size ? '' : ' is-missing'}" data-fav-size="${p.id}">
@@ -410,7 +419,7 @@
             <p class="opt-label" id="color-label">Color</p>
             <div class="size-opts" role="group" aria-labelledby="color-label">${fixedColorOpt(p)}</div>
           </div>`}
-          <div>
+          <div${noSize(p) ? ' hidden' : ''}>
             <p class="opt-label" id="size-label">Talle <span id="size-hint" style="color:var(--accent)"></span></p>
             <div class="size-opts" role="group" aria-labelledby="size-label">
               ${onlySize(p) ? fixedSizeOpt(p) : p.sizes.map((s) => `<button class="pill" type="button" data-size="${esc(s)}" aria-pressed="${s === state.modalSize}">${esc(s)}</button>`).join('')}
@@ -459,7 +468,7 @@
     setFav(id, chosen);
     toast(saved
       ? `Cambiaste «${p.name}» a ${variantText(p, chosen)}`
-      : `Guardaste «${p.name}» en ${variantText(p, chosen)}`);
+      : `Guardaste «${p.name}» en ${savedIn(p, chosen)}`);
   }
 
   /* Ventana «¿Qué talle?»: se abre al tocar el corazón de una prenda que no se abrió,
@@ -495,7 +504,7 @@
         <div class="sheet__head">
           <p class="eyebrow">Guardar en favoritos</p>
           <h2 class="h3" id="modal-title">${look ? `${esc(look.title)} <em>${esc(look.titleEm)}</em>` : choose ? `¿Qué ${what}?` : '¿La guardás?'}</h2>
-          <p class="muted">${!choose ? `${one ? 'Viene' : 'Todas vienen'} en un solo talle y color.` : one ? `Elegí ${which} para guardarla en favoritos.` : `Elegí el ${what} de cada prenda del look.`}</p>
+          <p class="muted">${!choose ? `${one ? 'Viene' : 'Todas vienen'} en un solo ${items.every(noSize) ? 'color' : 'talle y color'}.` : one ? `Elegí ${which} para guardarla en favoritos.` : `Elegí el ${what} de cada prenda del look.`}</p>
         </div>
         ${items.map((p) => `
         <div class="sheet-item">
@@ -506,9 +515,9 @@
             <div class="size-opts" role="group" aria-label="Color de ${esc(p.name)}">
               ${needsColor(p) ? p.colors.map((c) => colorOpt(c, c === state.picks.get(p.id).color, `data-pick="${p.id}" data-pick-color="${c}"`)).join('') : fixedColorOpt(p)}
             </div>
-            <div class="size-opts" role="group" aria-label="Talle de ${esc(p.name)}">
+            ${noSize(p) ? '' : `<div class="size-opts" role="group" aria-label="Talle de ${esc(p.name)}">
               ${onlySize(p) ? fixedSizeOpt(p) : p.sizes.map((s) => `<button class="pill" type="button" data-pick="${p.id}" data-pick-size="${esc(s)}" aria-pressed="${s === state.picks.get(p.id).size}">${esc(s)}</button>`).join('')}
-            </div>
+            </div>`}
             <p class="sheet-item__hint" id="pick-hint-${p.id}" aria-live="polite"></p>
           </div>
         </div>`).join('')}
@@ -538,7 +547,7 @@
     const [id, v] = entries[0];
     const p = productById.get(id);
     toast(entries.length === 1
-      ? `Guardaste «${p.name}» en ${variantText(p, v)}`
+      ? `Guardaste «${p.name}» en ${savedIn(p, v)}`
       : `Guardaste las ${entries.length} prendas del look en favoritos`);
   }
 
@@ -581,7 +590,7 @@
         </div>
         <div class="product__body">
           <h3 class="product__name"><button type="button" data-product="${p.id}">${esc(p.name)}</button></h3>
-          <p class="product__meta">${esc(sizesText(p))}</p>
+          <p class="product__meta">${noSize(p) ? '&nbsp;' : esc(sizesText(p))}</p>
           <p class="prices product__price">${priceHtml(p)}</p>
         </div>
       </article>`;
@@ -639,7 +648,7 @@
           ${L.items.map((it, n) => `<button class="hotspot" type="button" style="left:${it.x}%;top:${it.y}%" data-product="${it.id}" data-spot="${it.id}" aria-label="${n + 1}. ${esc(productById.get(it.id).name)}"><span>${n + 1}</span></button>`).join('')}
         </div>
         <div class="stack" style="gap:22px">
-          <p class="eyebrow">Look de la semana · ${esc(L.week)}</p>
+          <p class="eyebrow">Look semanal · ${esc(L.week)}</p>
           <${h} class="h2">${esc(L.title)} <em>${esc(L.titleEm)}</em></${h}>
           <p class="lead" style="font-size:17px">${esc(L.text)}</p>
           <div class="look-list">
@@ -647,14 +656,13 @@
             <div class="look-item" data-spot="${p.id}">
               <span class="look-item__num" aria-hidden="true">${n + 1}</span>
               ${pic({ ...p, alt: '' })}
-              <div class="look-item__info"><p>${esc(p.name)}</p><p>${priceOf(p)}${p.promo ? ' (promo)' : ''} · ${esc(sizesText(p))}</p></div>
+              <div class="look-item__info"><p>${esc(p.name)}</p><p>${priceOf(p)}${p.promo ? ' (promo)' : ''}${noSize(p) ? '' : ` · ${esc(sizesText(p))}`}</p></div>
               ${favBtn(p, 'fav-btn--inline')}
               <button class="text-btn" type="button" data-product="${p.id}" aria-label="Ver ${esc(p.name)}">Ver</button>
             </div>`).join('')}
           </div>
           <div class="row">
-            <button class="btn" type="button" data-consult-look="${idx}">${icon('wa', 18)}Consultar el look completo</button>
-            <button class="btn btn--ghost" type="button" data-save-look="${idx}" aria-haspopup="dialog">${icon('heart', 18)}Guardar el look</button>
+            <button class="btn" type="button" data-save-look="${idx}" aria-haspopup="dialog">${icon('heart', 18)}Guardar el look</button>
           </div>
         </div>
       </div>`;
@@ -700,7 +708,7 @@
             <p class="lead">Ropa colorida y en tonos cálidos, elegida prenda por prenda. Mirá el catálogo, guardá tus favoritos y consultanos por WhatsApp.</p>
             <div class="row">
               <a class="btn" href="#/catalogo">Ver catálogo</a>
-              <a class="btn btn--ghost" href="#/look">Look de la semana</a>
+              <a class="btn btn--ghost" href="#/look">Look semanal</a>
             </div>
             <a class="social-link" href="${IG_URL}" target="_blank" rel="noopener">${icon('ig', 18)}${esc(D.store.instagram)}</a>
           </div>
@@ -724,7 +732,7 @@
 
   function viewCatalog() {
     return `
-      ${pageHead('Catálogo', 'Catálogo', 'Ropa colorida y en tonos cálidos, elegida prenda por prenda. Guardá tus favoritas y consultanos por WhatsApp.')}
+      ${pageHead('Catálogo', 'Catálogo', 'Ropa colorida y en tonos cálidos, elegida prenda por prenda. Guardá tus favoritos y consultanos por WhatsApp.')}
       <section class="container" style="padding-bottom:88px">
         <div class="toolbar">
           <div class="toolbar__top">
@@ -762,19 +770,42 @@
       </section>`;
   }
 
-  /* Texto donde busca el buscador del catálogo: nombre, categoría, colores y «promo» */
-  const searchText = new Map(D.products.map((p) => [p.id, norm([
-    p.name, catLabel(p.cat), ...p.colors.map((c) => colorById.get(c).label), p.promo ? 'promo promocion oferta' : ''
-  ].join(' '))]));
+  /* ---------- Buscador del catálogo ----------
+     Busca en el nombre, la categoría, los colores y «promo». Cada palabra buscada tiene que
+     coincidir con el comienzo de una palabra de la prenda, o con su raíz sin plural ni género:
+     «roja» encuentra «rojo», «jeans» encuentra «jean» y «pantalones» encuentra «pantalón». */
+  const stem = (w) => {
+    if (w.length > 4 && /[^aeiou]es$/.test(w)) w = w.slice(0, -2); // pantalones, azules, grises
+    else if (w.length > 3 && /[^iu]s$/.test(w)) w = w.slice(0, -1); // rojas, jeans (no «gris»)
+    return w.length > 3 ? w.replace(/[aeo]$/, '') : w; // roja/rojo, verde
+  };
+  const STOP_WORDS = new Set(['de', 'del', 'la', 'las', 'el', 'los', 'y', 'con', 'en', 'a', 'para', 'un', 'una']);
+  /* Palabras que se usan para buscar y no están en el nombre. «Calzado» solo trae el calzado,
+     aunque la categoría se llame «Accesorios y calzado». */
+  const isFootwear = (p) => /bota|botita|botin|stiletto|zapat|sandalia|mocasin|zueco|ojota|chatita|alpargata|borcego|texana/.test(norm(p.name));
+  const SEARCH_EXTRA = [
+    [isFootwear, 'calzado zapatos botas'],
+    [(p) => /anteojo/.test(norm(p.name)), 'lentes gafas'],
+    [(p) => /pollera/.test(norm(p.name)), 'faldas']
+  ];
+  const searchWords = new Map(D.products.map((p) => {
+    const cat = p.cat === 'accesorios' ? 'accesorios' : catLabel(p.cat);
+    const text = norm([
+      p.name, cat, ...p.colors.map((c) => colorById.get(c).label), p.promo ? 'promo promocion oferta' : '',
+      ...SEARCH_EXTRA.filter(([test]) => test(p)).map(([, words]) => words)
+    ].join(' '));
+    return [p.id, text.split(/[^a-z0-9]+/).filter(Boolean).map((w) => [w, stem(w)])];
+  }));
+  const matchesWord = (id, q) => searchWords.get(id).some(([w, s]) => w.startsWith(q.w) || s === q.s);
 
   function filteredProducts() {
     const { cat, color, promo, q, sort } = state.catalog;
-    // Cada palabra tiene que aparecer: «vestido rojo» trae los vestidos rojos
-    const words = norm(q).split(/\s+/).filter(Boolean);
+    // Cada palabra tiene que coincidir: «vestido rojo» trae los vestidos rojos
+    const words = norm(q).split(/[^a-z0-9]+/).filter((w) => w && !STOP_WORDS.has(w)).map((w) => ({ w, s: stem(w) }));
     const list = D.products.filter((p) => (cat === 'todo' || p.cat === cat)
       && (!color || p.colors.includes(color))
       && (!promo || p.promo)
-      && words.every((w) => searchText.get(p.id).includes(w)));
+      && words.every((w) => matchesWord(p.id, w)));
     const byOrder = (a, b) => a.order - b.order;
     if (sort === 'precio-asc') return list.sort((a, b) => (finalPrice(a) - finalPrice(b)) || byOrder(a, b));
     if (sort === 'precio-desc') return list.sort((a, b) => (finalPrice(b) - finalPrice(a)) || byOrder(a, b));
@@ -825,9 +856,10 @@
     if (more) $$('#cat-grid .product__name button')[before]?.focus({ preventScroll: true });
     const open = currentRoute().params;
     const keep = Object.fromEntries(OVERLAY_KEYS.filter((k) => open.has(k)).map((k) => [k, open.get(k)]));
-    // Los filtros quedan en la dirección: #/catalogo?cat=vestidos&promo=1&q=rojo
+    // Los filtros quedan en la dirección: #/catalogo?cat=vestidos&color=rojo&promo=1&q=largo
     const params = new URLSearchParams();
     if (c.cat !== 'todo') params.set('cat', c.cat);
+    if (c.color) params.set('color', c.color);
     if (c.promo) params.set('promo', '1');
     if (q) params.set('q', q);
     history.replaceState(history.state, '', buildHash({ path: 'catalogo', params, anchor: '' }, keep));
@@ -835,21 +867,24 @@
   }
 
   function viewLook() {
+    // Looks anteriores: todos menos el de esta semana (el primero), que se ve desde el menú
+    const past = D.looks.map((L, i) => [L, i]).slice(1);
     return `
       <section class="section--alt"><div class="container section">${lookBlock(state.look, { h: 'h1' })}</div></section>
+      ${past.length ? `
       <section class="container section">
         <div class="section-head">
           <div><h2 class="h2">Looks anteriores</h2><p class="sub">Tocá una semana para ver cómo lo combinamos.</p></div>
         </div>
         <div class="weeks">
-          ${D.looks.map((L, i) => `
+          ${past.map(([L, i]) => `
           <a class="week-card" href="${lookHash(i)}" aria-current="${i === state.look}">
             ${pic({ ...L, alt: '' })}
             <small>${esc(L.week.toUpperCase())}</small>
             <strong>${esc(L.title)} <em>${esc(L.titleEm)}</em></strong>
           </a>`).join('')}
         </div>
-      </section>`;
+      </section>` : ''}`;
   }
 
   function viewNews() {
@@ -877,23 +912,49 @@
       <span class="field__error" id="${id}-err"></span>
     </div>`;
 
+  /* Reservas: el café abre de lunes a sábado de 9 a 19 h y la última mesa se reserva a las 18:30.
+     Para hoy solo quedan los horarios que todavía no pasaron. Se reserva desde 6 personas. */
+  const RESERVE_FIRST = 9 * 60;
+  const RESERVE_LAST = 18 * 60 + 30;
+  const PEOPLE_MIN = 6;
+  const PEOPLE_MAX = 12;
+  const nowMinutes = () => { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); };
+  function reserveSlots(date) {
+    const today = date === isoDate(new Date());
+    const slots = [];
+    for (let m = RESERVE_FIRST; m <= RESERVE_LAST; m += 30) {
+      if (!today || m > nowMinutes()) slots.push(`${Math.floor(m / 60)}:${pad(m % 60)}`);
+    }
+    return slots;
+  }
+  /* Primer día que se puede elegir: hoy, o mañana si hoy ya no quedan horarios */
+  function firstReserveDay() {
+    const d = new Date();
+    if (nowMinutes() >= RESERVE_LAST) d.setDate(d.getDate() + 1);
+    return isoDate(d);
+  }
+  const timeOptions = (date, keep = '') => `<option value="">Elegí un horario</option>${reserveSlots(date)
+    .map((h) => `<option${h === keep ? ' selected' : ''}>${h}</option>`).join('')}`;
+  /* Al cambiar el día, el horario muestra solo los que quedan */
+  function updateReserveTimes() {
+    const sel = $('#r-time');
+    sel.innerHTML = timeOptions($('#r-date').value, sel.value);
+  }
+
   function reserveForm() {
-    const hours = [];
-    // El café abre de lunes a sábado de 9 a 19 h: la última mesa se reserva a las 18:30
-    for (let m = 9 * 60; m <= 18 * 60 + 30; m += 30) hours.push(`${Math.floor(m / 60)}:${pad(m % 60)}`);
     return `
       <form class="form" id="reserve-form" novalidate>
         <h3 class="h3 field--full">Tu reserva</h3>
         ${field('r-name', 'Nombre', '<input id="r-name" name="name" autocomplete="given-name" aria-describedby="r-name-err" required>')}
         ${field('r-phone', 'Teléfono', '<input id="r-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="11 1234 5678" aria-describedby="r-phone-err" required>')}
-        ${field('r-date', 'Día', `<input id="r-date" name="date" type="date" min="${isoDate(new Date())}" aria-describedby="r-date-err" required>`)}
-        ${field('r-time', 'Horario', `<select id="r-time" name="time" aria-describedby="r-time-err" required><option value="">Elegí un horario</option>${hours.map((h) => `<option>${h}</option>`).join('')}</select>`)}
+        ${field('r-date', 'Día', `<input id="r-date" name="date" type="date" min="${firstReserveDay()}" aria-describedby="r-date-err" required>`)}
+        ${field('r-time', 'Horario', `<select id="r-time" name="time" aria-describedby="r-time-err" required>${timeOptions('')}</select>`)}
         <div class="field">
-          <span class="label" id="r-people-label">Personas</span>
+          <span class="label" id="r-people-label">Personas <span class="muted">(desde ${PEOPLE_MIN})</span></span>
           <div class="stepper" role="group" aria-labelledby="r-people-label">
-            <button type="button" data-step="-1" aria-label="Una persona menos">−</button>
+            <button type="button" data-step="-1" aria-label="Una persona menos"${state.people <= PEOPLE_MIN ? ' disabled' : ''}>−</button>
             <output id="r-people" aria-live="polite">${state.people}</output>
-            <button type="button" data-step="1" aria-label="Una persona más">+</button>
+            <button type="button" data-step="1" aria-label="Una persona más"${state.people >= PEOPLE_MAX ? ' disabled' : ''}>+</button>
           </div>
         </div>
         <fieldset class="field fieldset">
@@ -917,7 +978,12 @@
     if (!f.date) errors['r-date'] = 'Elegí un día.';
     else if (f.date < isoDate(new Date())) errors['r-date'] = 'Elegí un día a partir de hoy.';
     else if (new Date(`${f.date}T12:00`).getDay() === 0) errors['r-date'] = 'Los domingos está cerrado. Elegí otro día.';
+    else if (!reserveSlots(f.date).length) errors['r-date'] = 'Hoy ya no quedan horarios. Elegí otro día.';
     if (!f.time) errors['r-time'] = 'Elegí un horario.';
+    else if (f.date && !errors['r-date'] && !reserveSlots(f.date).includes(f.time)) {
+      errors['r-time'] = 'Ese horario ya pasó. Elegí otro.';
+      updateReserveTimes();
+    }
 
     ['r-name', 'r-phone', 'r-date', 'r-time'].forEach((id) => {
       const input = $(`#${id}`);
@@ -936,7 +1002,7 @@
     const people = `${n} ${n === 1 ? 'persona' : 'personas'}`;
     const zone = f.zone === 'vereda' ? 'en la vereda' : 'adentro';
     const msg = [
-      'Hola! Quiero reservar una mesa en el Coffee Club.',
+      '¡Hola! Quiero reservar una mesa en el Coffee Club.',
       `Nombre: ${f.name.trim()}`,
       `Día: ${fecha}`,
       `Horario: ${f.time} h`,
@@ -1002,7 +1068,7 @@
           <div class="stack">
             <p class="eyebrow">Reservas</p>
             <h2 class="h2">Reservá tu mesa</h2>
-            <p class="lead">Elegí día, horario y si preferís adentro o en la vereda. Te confirmamos por WhatsApp.</p>
+            <p class="lead">Reservas para grupos desde ${PEOPLE_MIN} personas. Elegí día, horario y si preferís adentro o en la vereda. Te confirmamos por WhatsApp.</p>
             <div class="photo-wrap">
               <img class="reserve-photo" src="assets/img/vereda.jpg" alt="Mesas al aire libre bajo la pérgola de madera" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius-lg)">
               ${XMAS_BOW}
@@ -1051,7 +1117,7 @@
               <span class="steps__n">3</span>
               <h3 class="h3">Pasá a probarte</h3>
               <p>Vení al local a buscar tus prendas y, si querés, quedate a tomar un café.</p>
-              <a class="link-arrow" href="#/cafe">Ver la carta${icon('arrow', 16)}</a>
+              <a class="link-arrow" href="#/cafe#carta">Ver la carta${icon('arrow', 16)}</a>
             </li>
           </ol>
         </div>
@@ -1155,6 +1221,8 @@
     if (key === 'catalogo') {
       const cat = route.params.get('cat');
       state.catalog.cat = D.categories.some((c) => c.id === cat) ? cat : 'todo';
+      const color = route.params.get('color');
+      state.catalog.color = colorById.has(color) ? color : null;
       state.catalog.promo = route.params.get('promo') === '1';
       state.catalog.q = (route.params.get('q') || '').slice(0, 60);
     }
@@ -1291,11 +1359,6 @@
       return;
     }
 
-    if ((el = hit('[data-consult-look]'))) {
-      const L = D.looks[Number(el.dataset.consultLook)];
-      openWa(`Hola! Quiero consultar por el look "${L.title} ${L.titleEm}": ${L.items.map((i) => productById.get(i.id).name).join(', ')}.`);
-      return;
-    }
     if ((el = hit('[data-save-look]'))) { showOverlay('guardar', `look-${el.dataset.saveLook}`); return; }
 
     if ((el = hit('[data-news-tag]'))) { state.newsTag = el.dataset.newsTag; updateNews(); return; }
@@ -1303,8 +1366,10 @@
     if ((el = hit('[data-menu-tab]'))) { state.menuTab = el.dataset.menuTab; updateMenu(); return; }
 
     if ((el = hit('[data-step]'))) {
-      state.people = Math.min(12, Math.max(1, state.people + Number(el.dataset.step)));
+      state.people = Math.min(PEOPLE_MAX, Math.max(PEOPLE_MIN, state.people + Number(el.dataset.step)));
       $('#r-people').textContent = state.people;
+      $('[data-step="-1"]').disabled = state.people <= PEOPLE_MIN;
+      $('[data-step="1"]').disabled = state.people >= PEOPLE_MAX;
       return;
     }
     if (hit('[data-reserve-again]')) {
@@ -1334,6 +1399,7 @@
       return;
     }
 
+    if (hit('.nav__wa')) { closeMenu(); return; } // abre WhatsApp y cierra el menú
     if ((el = hit('a[href^="#/"]'))) {
       closeMenu();
       const href = el.getAttribute('href');
@@ -1362,6 +1428,7 @@
 
   document.addEventListener('change', (e) => {
     if (e.target.id === 'cat-sort') { state.catalog.sort = e.target.value; updateCatalog(); return; }
+    if (e.target.id === 'r-date') { updateReserveTimes(); return; }
     // Cambiar el talle o el color de una prenda desde favoritos
     const ds = e.target.dataset || {};
     const id = ds.favSize || ds.favColor;

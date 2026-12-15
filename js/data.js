@@ -863,7 +863,7 @@ window.LC = {
       title: 'Ya están las mesitas al aire libre',
       excerpt: 'Renovamos la vereda: pérgola de madera, luces y mesas para quedarse un rato más.',
       body: ['Renovamos la vereda: pérgola de madera, guirnaldas de luces y mesitas para disfrutar al aire libre.', 'Ahora podés tomar un café afuera después de probarte algo, o simplemente venir a merendar.'],
-      cta: { label: 'Ver la carta del café', href: '#/cafe' }
+      cta: { label: 'Ver la carta del café', href: '#/cafe#carta' }
     },
     {
       id: 'nuevo-look', tag: 'Looks', date: '9 dic', image: 'assets/img/looks/tejido-crudo.jpg',
