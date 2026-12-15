@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <!-- Mármol para el fondo de la demo de Navidad. Va encima del color crema de la página, así que
+       es transparente: nubes claras y tostadas hechas con ruido (feTurbulence) y vetas largas
+       dibujadas a mano, con un borde irregular (feDisplacementMap) y un halo suave. -->
+  <defs>
+    <filter id="sombras" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0022 0.0016" numOctaves="4" seed="9"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 .74  0 0 0 0 .6  0 0 0 0 .45  1.1 0 0 0 -.56"/>
+    </filter>
+    <filter id="nubes" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0018 0.0026" numOctaves="4" seed="4"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 .985  0 0 0 0 .955  -1.2 0 0 0 .66"/>
+    </filter>
+    <filter id="irregular" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.014" numOctaves="3" seed="2" result="ruido"/>
+      <feDisplacementMap in="SourceGraphic" in2="ruido" scale="11" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation=".4"/>
+    </filter>
+    <filter id="quebrado" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="7" result="ruido"/>
+      <feDisplacementMap in="SourceGraphic" in2="ruido" scale="12" xChannelSelector="R" yChannelSelector="G"/>
+      <feGaussianBlur stdDeviation=".35"/>
+    </filter>
+    <filter id="halo" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1000" filter="url(#sombras)"/>
+  <rect width="1600" height="1000" filter="url(#nubes)"/>
+
+  <!-- Vetas principales: un halo ancho y difuso y la línea fina encima -->
+  <g fill="none" stroke-linecap="round">
+    <g stroke="#B48F6B" stroke-opacity=".16" stroke-width="26" filter="url(#halo)">
+      <path d="M-60 170C200 110 380 300 610 250S980 110 1180 320 1480 520 1680 460"/>
+      <path d="M-50 640C190 570 330 720 560 660S900 520 1100 650 1420 870 1680 790"/>
+      <path d="M610 250C700 330 760 450 900 500S1150 560 1270 710"/>
+    </g>
+    <g stroke="#FFFBF4" stroke-opacity=".7" stroke-width="7" filter="url(#halo)">
+      <path d="M260 -40C330 140 500 250 590 420S760 700 990 1050"/>
+      <path d="M1080 -40C1070 140 1240 260 1320 420S1500 610 1660 650"/>
+    </g>
+    <g filter="url(#irregular)">
+      <g stroke="#A27E5B" stroke-opacity=".45">
+        <path d="M-60 170C200 110 380 300 610 250S980 110 1180 320 1480 520 1680 460" stroke-width="2.2"/>
+        <path d="M-50 640C190 570 330 720 560 660S900 520 1100 650 1420 870 1680 790" stroke-width="1.8"/>
+        <path d="M610 250C700 330 760 450 900 500S1150 560 1270 710" stroke-width="1.3"/>
+        <path d="M-40 910C220 860 420 960 650 905S990 850 1220 990" stroke-width="1.5"/>
+      </g>
+      <g stroke="#C9A36B" stroke-opacity=".45">
+        <path d="M260 -40C330 140 500 250 590 420S760 700 990 1050" stroke-width="1.4"/>
+        <path d="M1080 -40C1070 140 1240 260 1320 420S1500 610 1660 650" stroke-width="1.2"/>
+      </g>
+    </g>
+    <!-- Vetas finitas que se abren de las grandes -->
+    <g filter="url(#quebrado)" stroke="#A27E5B" stroke-opacity=".32" stroke-width=".9">
+      <path d="M200 600C260 520 230 420 330 330S420 230 470 160"/>
+      <path d="M380 240C430 300 430 380 520 420"/>
+      <path d="M900 500C960 430 1010 410 1090 300"/>
+      <path d="M1100 650C1160 720 1260 740 1300 860S1380 960 1420 1040"/>
+      <path d="M560 660C600 740 700 760 740 860"/>
+      <path d="M1180 320C1260 280 1330 200 1440 180S1560 120 1640 80"/>
+      <path d="M40 380C120 420 160 500 140 560"/>
+      <path d="M760 880C820 820 900 800 960 720"/>
+    </g>
+  </g>
+</svg>

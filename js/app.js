@@ -100,9 +100,14 @@
   /* Demo Navidad: árbol, bolas, regalos y brillos del inicio (solo se ven con html.is-xmas) */
   const XMAS_SCENE = `<div class="xmas-scene" aria-hidden="true">
       <span class="xmas-scene__arbol"></span><span class="xmas-scene__adornos"></span>
-      ${[['calc(50% - 120px)', '62px', '20px', '0s'], ['calc(50% + 112px)', '92px', '14px', '.8s'], ['calc(50% - 30px)', '96%', '16px', '1.4s'], ['calc(var(--xmas-side) + 10px)', '78%', '14px', '.5s'], ['calc(100% - var(--xmas-side) - 24px)', '58%', '16px', '1.9s']]
+      ${[['calc(50% - 120px)', '62px', '20px', '0s'], ['calc(50% + 112px)', '92px', '14px', '.8s'], ['calc(50% - 30px)', '96%', '16px', '1.4s'], ['calc(var(--xmas-gap) + 10px)', '78%', '14px', '.5s'], ['calc(100% - var(--xmas-gap) - 24px)', '58%', '16px', '1.9s']]
         .map(([left, top, s, d]) => `<i class="xmas-spark" style="left:${left};top:${top};--s:${s};--d:${d}"></i>`).join('')}
     </div>`;
+  /* Demo Navidad en las demás páginas: bolas que cuelgan de la guirnalda (bola, hilo de más, demora del vaivén)
+     y un moño para las fotos */
+  const XMAS_BALLS = `<div class="xmas-balls" aria-hidden="true">${[['rayada', 34, '-.6s'], ['dorada', 0, '-2.2s'], ['roja', 62, '-1.4s']]
+    .map(([b, hilo, d]) => `<i class="xmas-ball xmas-ball--${b}" style="--hilo:${hilo}px;--d:${d}"></i>`).join('')}</div>`;
+  const XMAS_BOW = '<span class="xmas-bow" aria-hidden="true"></span>';
   const HERO_LINES = '<svg class="hero__lines" aria-hidden="true" viewBox="0 0 1440 700" preserveAspectRatio="none" fill="none" stroke="#E2DDD6" stroke-linecap="round"><path class="hero__line-top" d="M-20 65C200 105 320 5 520 85s300 120 480 40 300-60 460 40" stroke-width="1.6"/><path d="M-20 540c200-50 380 80 660 20s400-120 820-40" stroke-width="1.1"/></svg>';
 
   /* ---------- Estado ---------- */
@@ -625,6 +630,7 @@
         <h1 class="h1">${title}</h1>
         <p class="lead">${lead}</p>
       </div>
+      ${XMAS_BALLS}
     </section>`;
 
   function lookBlock(idx, { h = 'h2' } = {}) {
@@ -634,6 +640,7 @@
       <div class="split">
         <div class="look-media${L.tall ? ' look-media--tall' : ''}">
           ${pic(L, 'Foto del look completo', 'ph--arch')}
+          ${XMAS_BOW}
           ${L.items.map((it, n) => `<button class="hotspot" type="button" style="left:${it.x}%;top:${it.y}%" data-product="${it.id}" data-spot="${it.id}" aria-label="${n + 1}. ${esc(productById.get(it.id).name)}"><span>${n + 1}</span></button>`).join('')}
         </div>
         <div class="stack" style="gap:22px">
@@ -676,7 +683,10 @@
             <a class="btn btn--ghost" href="${waUrl(WA_HELLO)}" target="_blank" rel="noopener">Escribinos</a>
           </div>
         </div>
-        <img class="map-slot" src="assets/img/local-frente.jpg" alt="Frente de Las Castillo, con el cartel, la pérgola de madera y las mesas en la vereda" loading="lazy">
+        <div class="photo-wrap photo-wrap--bow-right">
+          <img class="map-slot" src="assets/img/local-frente.jpg" alt="Frente de Las Castillo, con el cartel, la pérgola de madera y las mesas en la vereda" loading="lazy">
+          ${XMAS_BOW}
+        </div>
       </div>`;
   }
 
@@ -976,6 +986,7 @@
         </div>
         <div class="hero__media">
           <img src="assets/img/cafe-mesa.jpg" alt="Mesa de mármol con cafés, tarta de limón, tostada con palta y una cartera crema">
+          <span class="xmas-gifts" aria-hidden="true"></span>
         </div>
       </section>
 
@@ -997,7 +1008,10 @@
             <p class="eyebrow">Reservas</p>
             <h2 class="h2">Reservá tu mesa</h2>
             <p class="lead">Elegí día, horario y si preferís adentro o en la vereda. Te confirmamos por WhatsApp.</p>
-            <img src="assets/img/vereda.jpg" alt="Mesas al aire libre bajo la pérgola de madera" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius-lg)">
+            <div class="photo-wrap">
+              <img class="reserve-photo" src="assets/img/vereda.jpg" alt="Mesas al aire libre bajo la pérgola de madera" loading="lazy" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--radius-lg)">
+              ${XMAS_BOW}
+            </div>
           </div>
           <div class="reserve" id="reserve-box">${reserveForm()}</div>
         </div>
